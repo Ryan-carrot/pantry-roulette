@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="What Pantry Roulette counts, what it never collects, and how to turn counting off." />
+    <meta name="author" content="Ryan Christian, Hexry Development" />
+    <meta name="theme-color" content="#100c18" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://pantryroulette.com/privacy.html" />
+    <title>Privacy | Pantry Roulette</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div class="page">
+      <header class="top">
+        <h1 class="wordmark"><img src="/icon.svg" alt="" width="32" height="32" />Pantry Roulette</h1>
+        <p class="tagline">Spin the wheel. Feed yourself.</p>
+      </header>
+
+      <main id="main-content" class="prose" tabindex="-1">
+        <h2>Privacy</h2>
+        <p class="lead">Pantry Roulette counts how often it is used. It does not know who you are.</p>
+
+        <h3>What is counted</h3>
+        <ul id="counted">
+          <li><b>Visits:</b> one count each time a page opens.</li>
+          <li><b>Spin:</b> a spin that found you a recipe.</li>
+          <li><b>Surprise:</b> a Surprise me roll.</li>
+          <li><b>Exhausted:</b> a spin where you had already seen every recipe for your ingredients.</li>
+          <li><b>View recipe:</b> opening a recipe.</li>
+          <li><b>Save:</b> saving a recipe.</li>
+          <li><b>Print:</b> printing a recipe.</li>
+        </ul>
+        <p>Each count is a name and nothing more. With each one, GoatCounter also notes the page, the site that linked to it, your browser and operating system, your language, your screen width and your country, which it works out from your IP address. It adds these to totals and does not keep your IP address.</p>
+
+        <h3>What is never collected</h3>
+        <ul>
+          <li>The ingredients you type.</li>
+          <li>The recipes you see, open or save.</li>
+          <li>Anything else you type.</li>
+          <li>Any identifier for you or your device.</li>
+        </ul>
+        <p>There are no cookies. Your ingredients go to TheMealDB, the recipe database, to find recipes, and nowhere else. Your saved recipes and the list of recipes you have seen stay in this browser.</p>
+
+        <h3>If your browser asks not to be tracked</h3>
+        <p>If your browser sends Global Privacy Control or Do Not Track, nothing is counted and this site never contacts GoatCounter.</p>
+
+        <h3>Who does the counting</h3>
+        <p>Counting is done by GoatCounter, and only on pantryroulette.com. Read <a href="https://www.goatcounter.com/help/privacy">GoatCounter's privacy policy</a>.</p>
+
+        <h3>Turn counting off</h3>
+        <label class="optout" for="optout"><input type="checkbox" id="optout" /> <span>Don't count my visits on this device</span></label>
+        <p id="optout-signal" class="optout-note hidden">Your browser already asks sites not to track you, so your visits are not counted whether or not this box is ticked.</p>
+        <p id="optout-status" class="optout-note" role="status"></p>
+        <p class="optout-note">The choice is saved in this browser only. Clearing your site data resets it.</p>
+
+        <p class="back"><a href="/">Back to Pantry Roulette</a></p>
+      </main>
+
+      <footer class="site-footer">
+        <p>Built by Ryan Christian @ <a href="https://hexry.dev" target="_blank" rel="noopener">Hexry Development</a> · <a href="mailto:support@pantryroulette.com">support@pantryroulette.com</a> · <a href="https://github.com/Ryan-carrot/pantry-roulette" target="_blank" rel="noopener">GitHub</a> · <a href="/privacy.html">Privacy</a></p>
+      </footer>
+    </div>
+    <script type="module" src="/src/privacy.ts"></script>
+  </body>
+</html>
