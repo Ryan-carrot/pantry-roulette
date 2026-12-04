@@ -1,15 +1,17 @@
 import './styles/index.css';
 
+import { createAnalytics } from './analytics';
+import { resolveStorage } from './browserStorage';
 import { loadRecipes } from './api/loadRecipes';
 import { createMealDbClient, findCandidates } from './api/mealdb';
 import { surpriseMe } from './api/surprise';
 import { recipeKey } from './core/identity';
-import { parseIngredients, pickRecipe, scoreRecipe } from './core/scoring';
-import { createFavouritesStore } from './storage/favourites';
+import { parseIngredients, scoreRecipe } from './core/scoring';
+import { runSpin } from './spinFlow';
+import { createFavouritesStore, type AddResult } from './storage/favourites';
 import { createLookupCache } from './storage/lookupCache';
 import { createRecentlyViewedStore } from './storage/recentlyViewed';
 import { createSeenStore } from './storage/seen';
-import type { StorageLike } from './storage/storage';
 import type { Recipe, ScoredRecipe } from './types';
 import { wireClearHistory } from './ui/clearHistory';
 import { renderFavourites } from './ui/favourites';
@@ -34,24 +36,6 @@ function byId<T extends HTMLElement>(id: string): T {
   return node as T;
 }
 
-/** Web storage can throw in private windows or when blocked; fall back to memory. */
-function resolveStorage(pick: () => Storage): StorageLike {
-  try {
-    const storage = pick();
-    const probe = '__pantry_probe__';
-    storage.setItem(probe, '1');
-    storage.removeItem(probe);
-    return storage;
-  } catch {
-    const map = new Map<string, string>();
-    return {
-      getItem: (k) => map.get(k) ?? null,
-      setItem: (k, v) => void map.set(k, v),
-      removeItem: (k) => void map.delete(k),
-    };
-  }
-}
-
 const storage = resolveStorage(() => window.localStorage);
 const sessionCache = resolveStorage(() => window.sessionStorage);
 const favourites = createFavouritesStore(storage);
@@ -59,6 +43,8 @@ const seen = createSeenStore(storage);
 const recentlyViewed = createRecentlyViewedStore(storage);
 const mealDb = createMealDbClient();
 const lookupCache = createLookupCache(sessionCache);
+const analytics = createAnalytics({ document, window, env: { hostname: location.hostname, navigator, storage } });
+analytics.init();
 
 const ingredientsInput = byId<HTMLInputElement>('ingredients');
 const vibeSelector = createVibeSelector(byId<HTMLFieldSetElement>('vibe'), { initial: 'comfort' });
@@ -77,11 +63,22 @@ const favouritesEmpty = byId<HTMLParagraphElement>('favorites-empty');
 const SPIN_IDLE_LABEL = spinText.textContent ?? 'Spin';
 const SPIN_BUSY_LABEL = 'Spinning';
 
+/** The one place a recipe is saved, from the card or the sheet. */
+function saveRecipe(recipe: Recipe): AddResult {
+  const result = favourites.add(recipe);
+  if (result === 'added') analytics.track('save');
+  return result;
+}
+
 const modal = createModal(document, {
-  onPrint: printRecipe,
+  onPrint(recipe) {
+    const printed = printRecipe(recipe);
+    if (printed) analytics.track('print');
+    return printed;
+  },
   isSaved: (recipe) => favourites.has(recipe),
   onSave(recipe) {
-    const result = favourites.add(recipe);
+    const result = saveRecipe(recipe);
     if (result === 'added') { refreshFavourites(); markResultSaved(resultRegion, recipeKey(recipe)); }
     return result;
   },
@@ -97,6 +94,7 @@ const reel = createReel(reelRegion, {
 /** Open the sheet. When opened from the result card, the card tips away behind it. */
 function openRecipe(recipe: Recipe, trigger: HTMLElement): void {
   const fromCard = resultRegion.contains(trigger);
+  analytics.track('view-recipe');
   modal.open(recipe, trigger, fromCard ? { tip: resultRegion } : {});
 }
 
@@ -140,7 +138,7 @@ async function showPick(pick: ScoredRecipe, vibe: string, extra: { failedIngredi
     isSaved: favourites.has(pick.recipe),
     vibeLabel: vibe,
     onSave() {
-      const result = favourites.add(pick.recipe);
+      const result = saveRecipe(pick.recipe);
       if (result === 'added') refreshFavourites();
       return result;
     },
@@ -174,6 +172,7 @@ async function surprise(): Promise<void> {
       showMessage("Couldn't reach the recipe service. Check your connection and try again.", 'notice');
       return;
     }
+    analytics.track('surprise');
     reel.feed([{ idMeal: recipe.id ?? '', strMeal: recipe.name, strMealThumb: recipe.image }]);
     await showPick(scoreRecipe(recipe, [], vibe, seen.asSet()), vibe, { noInput: true });
   } catch {
@@ -202,33 +201,33 @@ async function spin(): Promise<void> {
   reel.start();
 
   try {
-    const search = await findCandidates(mealDb, userIngredients);
+    const outcome = await runSpin(userIngredients, vibe, {
+      search: (ingredients) => findCandidates(mealDb, ingredients),
+      load: (stubs) => loadRecipes(mealDb, lookupCache, stubs),
+      seen: () => seen.asSet(),
+      onCandidates: (stubs) => reel.feed(stubs),
+      track: analytics.track,
+    });
 
-    if (search.candidates.length === 0) {
-      if (search.failedIngredients.length === userIngredients.length) {
+    switch (outcome.kind) {
+      case 'unreachable':
         showMessage("Couldn't reach the recipe service. Check your connection and try again.", 'notice');
-      } else {
+        return;
+      case 'nothing-found':
         showMessage('Nothing found. Try different ingredients.');
-      }
-      return;
+        return;
+      case 'empty':
+        showMessage("Found recipes but couldn't load any of them. Try again.", 'notice');
+        return;
+      case 'exhausted':
+        reel.cancel();
+        renderExhausted(resultRegion, () => { seen.clear(); void spin(); });
+        resultRegion.classList.remove('hidden');
+        resultRegion.focus({ preventScroll: true });
+        return;
+      case 'pick':
+        await showPick(outcome.pick, vibe, { failedIngredients: outcome.failedIngredients });
     }
-    reel.feed(search.candidates);
-
-    const recipes = await loadRecipes(mealDb, lookupCache, search.candidates);
-    const result = pickRecipe(recipes, userIngredients, vibe, seen.asSet());
-
-    if (result.kind === 'empty') {
-      showMessage("Found recipes but couldn't load any of them. Try again.", 'notice');
-      return;
-    }
-    if (result.kind === 'exhausted') {
-      reel.cancel();
-      renderExhausted(resultRegion, () => { seen.clear(); void spin(); });
-      resultRegion.classList.remove('hidden');
-      resultRegion.focus({ preventScroll: true });
-      return;
-    }
-    await showPick(result.pick, vibe, { failedIngredients: search.failedIngredients });
   } catch {
     showMessage('Something went wrong. Try again.', 'notice');
   } finally {

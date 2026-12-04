@@ -32,3 +32,19 @@ describe('site credit', () => {
     expect(doc.title).toBe('Pantry Roulette');
   });
 });
+
+describe('privacy link', () => {
+  const privacy = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'privacy.html'), 'utf8'), 'text/html');
+
+  it.each([
+    ['index.html', doc],
+    ['privacy.html', privacy],
+  ])('%s links the privacy page from its footer', (_file, page) => {
+    const link = page.querySelector<HTMLAnchorElement>('footer.site-footer a[href="/privacy.html"]');
+    expect(link?.textContent).toBe('Privacy');
+  });
+
+  it('gives both pages the same footer', () => {
+    expect(privacy.querySelector('footer.site-footer')?.outerHTML).toBe(doc.querySelector('footer.site-footer')?.outerHTML);
+  });
+});

@@ -1,0 +1,21 @@
+/* the privacy page: headings, prose, lists and the opt-out box */
+.prose h2 { font-size: var(--size-30); margin-bottom: var(--space-5); }
+.prose h3 { font-size: var(--size-20); margin: var(--space-8) 0 var(--space-3); }
+.prose p, .prose li { color: var(--text-2); }
+.prose * + p { margin-top: var(--space-4); }
+.prose ul { padding-left: var(--space-6); margin-top: var(--space-3); }
+.prose li + li { margin-top: var(--space-1); }
+.prose li b { color: var(--text-1); font-weight: 600; }
+.prose a { color: var(--text-1); text-decoration: underline; text-underline-offset: 3px; }
+.prose a:hover { color: var(--accent); }
+.prose .lead { color: var(--text-1); font-size: var(--size-18); }
+
+.optout {
+  display: flex; align-items: center; gap: var(--space-4);
+  margin-top: var(--space-4); padding: var(--space-4) var(--space-5);
+  background: var(--elevated); border: 1px solid var(--line); border-radius: var(--radius-control);
+  color: var(--text-1); cursor: pointer;
+}
+.optout input { flex: none; width: var(--space-7); height: var(--space-7); accent-color: var(--state); cursor: pointer; }
+.prose .optout-note { margin-top: var(--space-3); color: var(--text-3); font-size: var(--size-15); }
+.prose .back { margin-top: var(--space-8); }
