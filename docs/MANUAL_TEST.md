@@ -234,6 +234,8 @@ Run these on the live site after the release is deployed. Counting only happens 
 
 ### Result =>
 
+- PASS
+
 ## Brave counts nothing
 
 1. In Brave (which sends Global Privacy Control), open https://pantryroulette.com with DevTools, Network tab, no filter. [No request to `gc.zgo.at` or `goatcounter.com` at all.]
@@ -241,6 +243,8 @@ Run these on the live site after the release is deployed. Counting only happens 
 3. Open https://pantryroulette.com/privacy.html. [The note "Your browser already asks sites not to track you..." is shown and the status reads "Visits from this device are not counted."]
 
 ### Result =>
+
+- PASS
 
 ## The opt-out stops counting in Chrome
 
@@ -252,9 +256,12 @@ Run these on the live site after the release is deployed. Counting only happens 
 
 ### Result =>
 
+- PASS
+
 ## Look
 
 1. Open the privacy page on your phone. [Same header as the main page, plain text, no horizontal scroll, the checkbox easy to hit, a Privacy link in the footer of both pages.]
 
 ### Result =>
 
+- PASS
