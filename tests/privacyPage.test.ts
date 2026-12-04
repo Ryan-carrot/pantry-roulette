@@ -38,6 +38,12 @@ describe('privacy page', () => {
     }
   });
 
+  it('ends no list item with a period', () => {
+    const items = [...privacy.querySelectorAll('li')].map((li) => li.textContent?.trim() ?? '');
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.filter((text) => text.endsWith('.'))).toEqual([]);
+  });
+
   it("links GoatCounter's privacy policy", () => {
     expect(privacy.querySelector('a[href="https://www.goatcounter.com/help/privacy"]')).not.toBeNull();
   });
