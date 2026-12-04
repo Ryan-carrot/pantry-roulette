@@ -220,3 +220,41 @@ Three changes only: scroll to the card, exclusion instead of penalty, and Surpri
 ### Result =>
 
 - PASS
+
+# Round 5 - Manual Tests (usage analytics, v2.1.0)
+
+Run these on the live site after the release is deployed. Counting only happens on pantryroulette.com, so localhost and previews will show nothing. GoatCounter's dashboard is at hexrydevelopment.goatcounter.com.
+
+## Chrome counts a visit and a spin
+
+1. In Chrome with no privacy extensions, open https://pantryroulette.com. [The page works as before.]
+2. DevTools, Network tab, filter `goatcounter`. Reload. [One request to `gc.zgo.at/count.v5.js` and one to `hexrydevelopment.goatcounter.com/count` for the visit.]
+3. Type `chicken, garlic` and Spin. [A second `count` request when the card lands, with `e=true` and `p=spin` in its query string.]
+4. Open the GoatCounter dashboard. [The visit to `/` and a `spin` event are listed. They can take a minute to appear.]
+
+### Result =>
+
+## Brave counts nothing
+
+1. In Brave (which sends Global Privacy Control), open https://pantryroulette.com with DevTools, Network tab, no filter. [No request to `gc.zgo.at` or `goatcounter.com` at all.]
+2. Spin, open the recipe, save it. [Still no request to either.]
+3. Open https://pantryroulette.com/privacy.html. [The note "Your browser already asks sites not to track you..." is shown and the status reads "Visits from this device are not counted."]
+
+### Result =>
+
+## The opt-out stops counting in Chrome
+
+1. In Chrome, open https://pantryroulette.com/privacy.html. [The box is unticked and the status reads "Visits from this device are counted."]
+2. Tick "Don't count my visits on this device". [The status changes to "Visits from this device are not counted."]
+3. Reload the page. [The box is still ticked.]
+4. Go to the main page with the Network tab open and spin. [No request to `gc.zgo.at` or `goatcounter.com`.]
+5. Untick the box on the privacy page and reload the main page. [Counting requests are back.]
+
+### Result =>
+
+## Look
+
+1. Open the privacy page on your phone. [Same header as the main page, plain text, no horizontal scroll, the checkbox easy to hit, a Privacy link in the footer of both pages.]
+
+### Result =>
+

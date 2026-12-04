@@ -10,6 +10,10 @@ A product of [Hexry Development](https://hexry.dev).
 
 Type the ingredients you have, separated by commas, set the vibe dial (Lazy, Simple, Comfort, Hearty, Healthy, Fun, Classic, Fancy, Elegant, Impressive) and hit Spin. The reel runs through real recipes from [TheMealDB](https://www.themealdb.com) that use your ingredients and lands on the one that best fits both your pantry and your mood. Open it and you get everything you need to cook from your phone: ingredients you can tick off as they go in the pan, numbered steps in large type, a rough cook-time estimate, and Save, Print and Close within reach of your thumb. It won't show you the same recipe twice until you clear your history, and "Surprise me" skips the typing altogether. Saved recipes and your recent picks stay on your device; there is no account.
 
+## Privacy
+
+Pantry Roulette counts page visits and six events (spin, surprise, exhausted, view recipe, save, print) through [GoatCounter](https://www.goatcounter.com), and only on pantryroulette.com. Each event is a name and nothing more: no ingredients, recipes or anything you type, and no identifier for you or your device. There are no cookies. Your ingredients go to TheMealDB to find recipes and nowhere else, and saved recipes and your history stay in your browser. Browsers that send Global Privacy Control or Do Not Track are never counted and never contact GoatCounter, and you can turn counting off for your device on the [privacy page](https://pantryroulette.com/privacy.html).
+
 ## How this was built
 
 I built the first version of Pantry Roulette by hand in vanilla JavaScript, because I needed to understand the problem before I could specify it. A code review of that version found 24 bugs. For version 2, I wrote the design brief and the spec, then directed AI agents (Claude Code) through a phased rebuild in TypeScript, with tests written at every phase and manual QA on a real phone between passes. The agents typed the code. I made the decisions, and I can explain every one of them.
@@ -28,7 +32,11 @@ The process is all in this repo: my brief, the three design directions I chose b
 
 ```
 src/
-  main.ts                 wires storage, API and UI together; the spin and surprise flows
+  main.ts                 wires storage, API, analytics and UI together; the spin and surprise flows
+  privacy.ts              the privacy page: the opt-out box and analytics
+  spinFlow.ts             one spin's decisions (search, load, pick) and the count for its outcome
+  analytics.ts            GoatCounter loader: refuses on other hosts, GPC, DNT or opt-out; six named events
+  browserStorage.ts       localStorage or sessionStorage, with an in-memory fallback when blocked
   types.ts                Recipe, ScoredRecipe, VibeKey, VibeProfile, MealDB shapes
   api/mealdb.ts           fetch client (15s timeout), interleave, dedup, cap
   api/loadRecipes.ts      candidates → recipes via the session cache
@@ -40,7 +48,7 @@ src/
   core/cookTime.ts        instruction text → under 30 / 30–60 / over 60 min estimate
   core/measurements.ts    measure string → quantity and unit (groundwork for servings)
   storage/                localStorage and sessionStorage wrappers; every read guarded and validated
-  ui/                     dial, reel, result card, recipe sheet, saved, recent, print
+  ui/                     dial, reel, result card, recipe sheet, saved, recent, print, privacy opt-out
   styles/tokens.css       every colour, size, radius and motion value
   styles/*.css            one file per component
 tests/                    one file per module
@@ -55,6 +63,7 @@ Storage keys are unchanged from v1, so existing favourites carry over:
 | `pantryRouletteFavorites` | saved recipes | 50 |
 | `pantryRouletteSeenRecipes` | ids of recipes already shown | 20 |
 | `pantryRouletteRecentlyViewed` | the last picks, newest first | 5 |
+| `pantryRouletteNoAnalytics` | `true` when this device opted out of counting | |
 | `pantryRouletteLookup:<id>` (session) | one cached recipe per TheMealDB id | cleared with the tab |
 
 ## Running locally
