@@ -7,6 +7,13 @@
  */
 import { readJson, writeJson, type StorageLike } from './storage/storage';
 
+declare global {
+  interface Window {
+    /** Set by count.js once it has run. */
+    goatcounter?: unknown;
+  }
+}
+
 /** Every event the app may count. Names only: no ingredients, recipes, ids, vibes or typed text. */
 export const ANALYTICS_EVENTS = ['spin', 'surprise', 'exhausted', 'view-recipe', 'save', 'print'] as const;
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
