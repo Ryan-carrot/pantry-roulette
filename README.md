@@ -1,3 +1,5 @@
+<img src="design/brand/lockup.png" alt="Pantry Roulette" width="480">
+
 # Pantry Roulette
 
 Tell it what's in your fridge, pick a vibe, and let it spin up a meal you can actually make tonight.

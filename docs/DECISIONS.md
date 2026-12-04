@@ -153,3 +153,16 @@ Every design decision behind 2.0, one per line, with the reasoning, grouped by m
 ## Hermetic tests
 
 - **happy-dom never loads files, set once in the Vitest config.** `tests/footer.test.ts` parses the shipped `index.html`, and happy-dom fetched its Google Fonts stylesheet even through `DOMParser`; the request was aborted at teardown and printed errors after the summary. `environmentOptions.happyDOM.settings` turns off CSS, JavaScript and iframe loading for every test, so no future test can reach the network this way, and `handleDisabledFileLoadingAsSuccess` keeps a skipped load from firing an `error` event. `CLAUDE.md` states the rule: tests are hermetic.
+
+## Logo (issue #70)
+
+- **The header shows the wheel beside a live `<h1>`, not the lockup image.** Live text stays sharp at any zoom, reads as the page heading to screen readers and search engines, and keeps the display face. The lockup's tagline would repeat the tagline below it, at a size too small to read.
+- **The wheel goes inside the `<h1>`, with `alt=""`.** One flex row lines it up with the text, and an empty alt adds nothing to the heading's name, which stays exactly "Pantry Roulette".
+- **The wheel is an `<img>` of `/icon.svg`, not inline path data.** The browser caches it, and 8 KB of path data stays out of `index.html`.
+- **`width` and `height` match `--logo-size` (32px).** The attributes reserve the space before the file loads, so nothing shifts; the token sets the size in CSS. A test keeps the two in step.
+- **App icons are `"purpose": "any"`, not maskable.** The wheel runs close to the edge of its tile, and Android's mask keeps only a central circle, so a mask would clip the rim.
+- **`display` is `"browser"`.** There is no service worker and no offline mode, so a standalone window would only hide the address bar and the back button. Add to Home screen still makes a shortcut that opens the site.
+- **`short_name` is the full name.** The kit's "PR" means nothing on a home screen. If Android truncates "Pantry Roulette" under the icon, that is a manual check, not a reason to abbreviate in advance.
+- **The manifest is written by hand, not copied from the kit.** The kit's copy had `short_name` "PR", a gold `theme_color` and maskable icons; all three differ from the brief.
+- **The v1 16px and 32px favicons are deleted.** The svg, 96px png and ico cover every browser that used them.
+- **No logo on the print document.** A printed recipe is for cooking from.

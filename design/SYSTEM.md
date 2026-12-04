@@ -6,6 +6,22 @@ The single reference for the chosen direction. Everything here is also a token i
 
 Ryan's phone test of the three mockups in `design/mockups/`: direction C is the skeleton (page layout, reel, card, palette, type, vibe dial, card-to-sheet transition); direction B contributes the recipe sheet's structure (density, 18px body, high-contrast step markers, checkable ingredients, Save / Print / Close pinned at the bottom edge) and the lit-when-saved treatment on the Save button. B's structure is rendered in C's type and colour. Nothing from A.
 
+## Brand
+
+Two marks, both by Ryan, in `design/brand/`.
+
+| Mark | File | Used for |
+|---|---|---|
+| Lockup: the detailed wheel, the name and the tagline | `lockup.png` (1171×352); `og-image.png` (1200×630) is the same lockup centred for link previews | large placements: the README, the social preview |
+| Wheel: the wheel seen from above, gold on transparent | `icon.svg` (vector), served from `public/icon.svg` | the header, beside the live `<h1>` text |
+| Wheel on a tile: the same wheel on an `--elevated` square | `favicon/` (svg, 96px png, ico, 180px apple touch icon, 192 and 512 app icons), copied to `public/` | the browser tab, bookmarks, the home screen |
+
+- **Gold** is `#f4c54b`, which is `--accent`. **Surfaces** are `#100c18` (`--surface`, the page, `theme_color` and the `theme-color` meta) and `#1a1426` (`--elevated`, the icon tile and the manifest's `background_color`).
+- **Minimum size.** The transparent wheel is never shown below 32px (`--logo-size`); below that its spokes run together. Anything smaller, such as the 16px tab icon, uses the favicon files, which put the wheel on a solid tile. The lockup is never shown narrower than 480px; below that the tagline becomes unreadable.
+- **The name is text, not an image.** In the app the wheel sits beside a live `<h1>` in the display face; the lockup is for places that cannot set type. The print document carries no logo.
+- `design/brand/source/` holds Ryan's original exports. Do not edit them; export new files beside them.
+- The kit's own `favicon/site.webmanifest` is a reference only. The shipped manifest is `public/site.webmanifest`.
+
 ## Colour
 
 Four hues with assigned roles. Gold is rationed to the things that are "lit"; the sheet uses none of it. Ratios are WCAG 2 contrast against the surface named.
@@ -75,7 +91,7 @@ Every duration is a token so feel can be tuned in one place; `--reel-spin` is th
 What each one is, the tokens it leans on, and the one CSS detail that is easy to get wrong. Markup lives in `index.html` for the static parts and in `src/ui/*.ts` for the rendered ones.
 
 ### Wordmark and tagline (`shell.css`)
-`h1.wordmark` in the display face at 22/800 with `font-variation-settings: "opsz" 96`; tagline in text-3 at 14. Tricky bit: the optical-size axis only engages if the Google Fonts request includes the `opsz` range.
+`h1.wordmark` in the display face at 22/800 with `font-variation-settings: "opsz" 96`, a flex row with the wheel (`img`, `--logo-size` square, `--space-3` gap) before the text; tagline in text-3 at 14. The image has `alt=""` so the heading's name stays "Pantry Roulette". Tricky bits: the optical-size axis only engages if the Google Fonts request includes the `opsz` range; and the `width` and `height` attributes on the `img` must match `--logo-size` (a test checks).
 
 ### Ingredient field (`shell.css`)
 Text input on elevated with a line border, text-1 value, text-3 placeholder, hint beneath in text-3 at 13. Tricky bit: the gold focus ring uses `outline-offset: 2px` so it clears the border.
