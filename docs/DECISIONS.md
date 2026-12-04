@@ -167,3 +167,4 @@ Every design decision behind 2.0, one per line, with the reasoning, grouped by m
 - **The manifest is written by hand, not copied from the kit.** The kit's copy had `short_name` "PR", a gold `theme_color` and maskable icons; all three differ from the brief.
 - **The v1 16px and 32px favicons are deleted.** The svg, 96px png and ico cover every browser that used them.
 - **No logo on the print document.** A printed recipe is for cooking from.
+- **The social preview shows the product, as a JPEG.** A logo alone gives nobody a reason to click; a phone showing the app does. JPEG keeps it at about 136 kB, well under the size at which some messaging apps drop preview images (the logo-only PNG it replaces was 94 kB, the v2.0 one 798 kB).

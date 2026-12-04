@@ -127,9 +127,14 @@ describe('site.webmanifest', () => {
 
 describe('social preview', () => {
   const meta = (attr: string, value: string) => doc.querySelector(`meta[${attr}="${value}"]`)?.getAttribute('content');
+  const image = 'https://pantryroulette.com/og-image.jpg';
+
+  it('points Open Graph and Twitter at the JPEG product image', () => {
+    expect(meta('property', 'og:image')).toBe(image);
+    expect(meta('name', 'twitter:image')).toBe(image);
+  });
 
   it('gives the Open Graph image its size and alt text', () => {
-    expect(meta('property', 'og:image')).toBe('https://pantryroulette.com/og-image.png');
     expect(meta('property', 'og:image:width')).toBe('1200');
     expect(meta('property', 'og:image:height')).toBe('630');
     expect(meta('property', 'og:image:alt')?.length).toBeGreaterThan(0);
@@ -139,7 +144,10 @@ describe('social preview', () => {
     expect(meta('name', 'twitter:image:alt')).toBe(meta('property', 'og:image:alt'));
   });
 
-  it('ships the image', () => {
-    expect(inPublic('/og-image.png')).toBe(true);
+  it('ships the linked image from public/, and not the old PNG', () => {
+    const linked = new URL(meta('property', 'og:image') ?? '').pathname;
+    expect(inPublic(linked), linked).toBe(true);
+    expect(inPublic('/og-image.png')).toBe(false);
+    expect(html).not.toContain('og-image.png');
   });
 });
