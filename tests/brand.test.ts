@@ -52,3 +52,68 @@ describe('header logo', () => {
     expect(doc.title).toBe('Pantry Roulette');
   });
 });
+
+describe('icons and manifest', () => {
+  const links = [...doc.querySelectorAll<HTMLLinkElement>('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')];
+  const hrefs = links.map((link) => link.getAttribute('href') ?? '');
+
+  it('links the svg, 96px png and ico favicons, the apple touch icon and the manifest', () => {
+    const find = (selector: string) => doc.querySelector(selector)?.getAttribute('href');
+    expect(find('link[rel="icon"][type="image/svg+xml"]')).toBe('/favicon.svg');
+    expect(find('link[rel="icon"][type="image/png"][sizes="96x96"]')).toBe('/favicon-96x96.png');
+    expect(find('link[rel="icon"][href="/favicon.ico"]')).toBe('/favicon.ico');
+    expect(find('link[rel="apple-touch-icon"][sizes="180x180"]')).toBe('/apple-touch-icon.png');
+    expect(find('link[rel="manifest"]')).toBe('/site.webmanifest');
+  });
+
+  it('serves every linked icon and the manifest from public/', () => {
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) expect(inPublic(href), href).toBe(true);
+  });
+
+  it('no longer links or ships the v1 16px and 32px favicons', () => {
+    expect(html).not.toContain('favicon-16x16');
+    expect(html).not.toContain('favicon-32x32');
+    expect(inPublic('/favicon-16x16.png')).toBe(false);
+    expect(inPublic('/favicon-32x32.png')).toBe(false);
+  });
+
+  it('keeps the theme-color meta on the page surface', () => {
+    expect(doc.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#100c18');
+  });
+});
+
+interface Manifest {
+  name: string;
+  short_name: string;
+  icons: { src: string; sizes: string; type: string; purpose: string }[];
+  theme_color: string;
+  background_color: string;
+  display: string;
+}
+
+describe('site.webmanifest', () => {
+  let parsed: Manifest | undefined;
+  /** Read on first use, so a missing or broken file fails each test rather than the whole file. */
+  const manifest = (): Manifest => (parsed ??= JSON.parse(readFileSync(resolve(root, 'public/site.webmanifest'), 'utf8')) as Manifest);
+
+  it('names the app in full, with no abbreviation', () => {
+    expect(manifest().name).toBe('Pantry Roulette');
+    expect(manifest().short_name).toBe('Pantry Roulette');
+  });
+
+  it('lists the 192 and 512 icons as "any", never maskable, and they exist', () => {
+    expect(manifest().icons.map((icon) => icon.sizes)).toEqual(['192x192', '512x512']);
+    for (const icon of manifest().icons) {
+      expect(icon.purpose).toBe('any');
+      expect(icon.type).toBe('image/png');
+      expect(inPublic(icon.src), icon.src).toBe(true);
+    }
+  });
+
+  it('uses the surface colours and opens in the browser', () => {
+    expect(manifest().theme_color).toBe('#100c18');
+    expect(manifest().background_color).toBe('#1a1426');
+    expect(manifest().display).toBe('browser');
+  });
+});
