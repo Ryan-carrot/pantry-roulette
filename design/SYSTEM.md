@@ -12,12 +12,13 @@ Two marks, both by Ryan, in `design/brand/`.
 
 | Mark | File | Used for |
 |---|---|---|
-| Lockup: the detailed wheel, the name and the tagline | `lockup.png` (1171×352); `og-image.png` (1200×630) is the same lockup centred for link previews | large placements: the README, the social preview |
+| Lockup: the detailed wheel, the name and the tagline | `lockup.png` (1171×352) | the README |
 | Wheel: the wheel seen from above, gold on transparent | `icon.svg` (vector), served from `public/icon.svg` | the header, beside the live `<h1>` text |
 | Wheel on a tile: the same wheel on an `--elevated` square | `favicon/` (svg, 96px png, ico, 180px apple touch icon, 192 and 512 app icons), copied to `public/` | the browser tab, bookmarks, the home screen |
 
 - **Gold** is `#f4c54b`, which is `--accent`. **Surfaces** are `#100c18` (`--surface`, the page, `theme_color` and the `theme-color` meta) and `#1a1426` (`--elevated`, the icon tile and the manifest's `background_color`).
 - **Minimum size.** The transparent wheel is never shown below 32px (`--logo-size`); below that its spokes run together. Anything smaller, such as the 16px tab icon, uses the favicon files, which put the wheel on a solid tile. The lockup is never shown narrower than 480px; below that the tagline becomes unreadable.
+- **The social preview is a product image, not a mark.** `og-image.jpg` (1200×630 JPEG, about 136 kB) shows the app on a phone beside the name and tagline. It lives in `design/brand/` and ships from `public/og-image.jpg`.
 - **The name is text, not an image.** In the app the wheel sits beside a live `<h1>` in the display face; the lockup is for places that cannot set type. The print document carries no logo.
 - `design/brand/source/` holds Ryan's original exports. Do not edit them; export new files beside them.
 - The kit's own `favicon/site.webmanifest` is a reference only. The shipped manifest is `public/site.webmanifest`.
