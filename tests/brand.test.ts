@@ -90,6 +90,8 @@ interface Manifest {
   theme_color: string;
   background_color: string;
   display: string;
+  start_url: string;
+  scope: string;
 }
 
 describe('site.webmanifest', () => {
@@ -115,6 +117,11 @@ describe('site.webmanifest', () => {
     expect(manifest().theme_color).toBe('#100c18');
     expect(manifest().background_color).toBe('#1a1426');
     expect(manifest().display).toBe('browser');
+  });
+
+  it('starts at and is scoped to the site root', () => {
+    expect(manifest().start_url).toBe('/');
+    expect(manifest().scope).toBe('/');
   });
 });
 

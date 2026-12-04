@@ -162,6 +162,7 @@ Every design decision behind 2.0, one per line, with the reasoning, grouped by m
 - **`width` and `height` match `--logo-size` (32px).** The attributes reserve the space before the file loads, so nothing shifts; the token sets the size in CSS. A test keeps the two in step.
 - **App icons are `"purpose": "any"`, not maskable.** The wheel runs close to the edge of its tile, and Android's mask keeps only a central circle, so a mask would clip the rim.
 - **`display` is `"browser"`.** There is no service worker and no offline mode, so a standalone window would only hide the address bar and the back button. Add to Home screen still makes a shortcut that opens the site.
+- **`start_url` and `scope` are both `/`.** A home-screen shortcut opens the home page whichever page it was added from, and every page of the site counts as part of the app.
 - **`short_name` is the full name.** The kit's "PR" means nothing on a home screen. If Android truncates "Pantry Roulette" under the icon, that is a manual check, not a reason to abbreviate in advance.
 - **The manifest is written by hand, not copied from the kit.** The kit's copy had `short_name` "PR", a gold `theme_color` and maskable icons; all three differ from the brief.
 - **The v1 16px and 32px favicons are deleted.** The svg, 96px png and ico cover every browser that used them.

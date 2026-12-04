@@ -1,6 +1,4 @@
-<img src="design/brand/lockup.png" alt="Pantry Roulette" width="480">
-
-# Pantry Roulette
+<h1><img src="design/brand/lockup.png" alt="Pantry Roulette" width="480"></h1>
 
 Tell it what's in your fridge, pick a vibe, and let it spin up a meal you can actually make tonight.
 
@@ -14,7 +12,9 @@ Type the ingredients you have, separated by commas, set the vibe dial (Lazy, Sim
 
 ## How this was built
 
-Ryan wrote the design brief and the spec, built the v1 app by hand, and ran a code review of it. He then directed AI agents (Claude Code) through a phased rebuild in TypeScript, with tests written at every phase and four rounds of manual QA on a real phone between passes. The process is all in the repo: the brief, the three design directions he chose between and the resulting design system in [`design/`](design/), the decision log and manual test rounds in [`docs/`](docs/), every v1 bug and the commit that fixed it in [`BUGS_RESOLVED.md`](BUGS_RESOLVED.md), and the commit history itself. The core logic modules are being rewritten by hand as ongoing ownership work, with the test suite as the contract.
+I built the first version of Pantry Roulette by hand in vanilla JavaScript, because I needed to understand the problem before I could specify it. A code review of that version found 24 bugs. For version 2, I wrote the design brief and the spec, then directed AI agents (Claude Code) through a phased rebuild in TypeScript, with tests written at every phase and manual QA on a real phone between passes. The agents typed the code. I made the decisions, and I can explain every one of them.
+
+The process is all in this repo: my brief, the three design directions I chose between and the resulting design system in [`design/`](design/); the decision log and manual test rounds in [`docs/`](docs/); every v1 bug and the commit that fixed it in [`BUGS_RESOLVED.md`](BUGS_RESOLVED.md); and the commit history itself. My next step is rewriting the core logic modules by hand, with the test suite as the contract.
 
 ## Stack
 
