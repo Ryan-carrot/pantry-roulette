@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- The logo: a gold roulette wheel beside the name at the top of the page.
+- A new icon set for browser tabs and home screens, and a web manifest.
+- A new social preview image for links shared on social media and in messages.
+
 ### Changed
 
 - Tests are hermetic: no network access.

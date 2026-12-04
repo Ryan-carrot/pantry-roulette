@@ -38,6 +38,7 @@
   --size-24: 24px;           /* step numerals */
   --size-30: 30px;           /* card title */
   --size-34: 34px;           /* sheet title */
+  --logo-size: 32px;         /* the wheel beside the wordmark; index.html's width and height match */
   --leading-body: 1.5;
   --leading-sheet: 1.55;
   --leading-display: 1.05;

@@ -1,6 +1,7 @@
 /* header, ingredient input, the vibe dial, the spin button */
 header.top { padding: var(--space-2) 0 var(--space-7); }
-.wordmark { font-size: var(--size-22); font-weight: 800; font-variation-settings: "opsz" 96; }
+.wordmark { display: flex; align-items: center; gap: var(--space-3); font-size: var(--size-22); font-weight: 800; font-variation-settings: "opsz" 96; }
+.wordmark img { flex: none; width: var(--logo-size); height: var(--logo-size); }
 .tagline { color: var(--text-3); font-size: var(--size-14); margin-top: var(--space-1); }
 
 .field { display: block; }
