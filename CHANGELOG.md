@@ -2,12 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.1.0] - 2026-12-04
 
 ### Added
 
 - The logo: a gold roulette wheel beside the name at the top of the page.
 - A new icon set for browser tabs and home screens, and a web manifest.
+- Usage counts: page visits and six named events (spin, surprise, exhausted, view recipe, save, print), through GoatCounter, with no cookies and nothing you type.
+- A privacy page saying what is counted, what is never collected, and how to stop it.
+- An opt-out on the privacy page: "Don't count my visits on this device". Browsers sending Global Privacy Control or Do Not Track are never counted.
 
 ### Changed
 
