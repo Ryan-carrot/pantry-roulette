@@ -117,3 +117,22 @@ describe('site.webmanifest', () => {
     expect(manifest().display).toBe('browser');
   });
 });
+
+describe('social preview', () => {
+  const meta = (attr: string, value: string) => doc.querySelector(`meta[${attr}="${value}"]`)?.getAttribute('content');
+
+  it('gives the Open Graph image its size and alt text', () => {
+    expect(meta('property', 'og:image')).toBe('https://pantryroulette.com/og-image.png');
+    expect(meta('property', 'og:image:width')).toBe('1200');
+    expect(meta('property', 'og:image:height')).toBe('630');
+    expect(meta('property', 'og:image:alt')?.length).toBeGreaterThan(0);
+  });
+
+  it('gives the Twitter image the same alt text', () => {
+    expect(meta('name', 'twitter:image:alt')).toBe(meta('property', 'og:image:alt'));
+  });
+
+  it('ships the image', () => {
+    expect(inPublic('/og-image.png')).toBe(true);
+  });
+});
