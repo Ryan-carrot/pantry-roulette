@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Step numbers such as "1" or "step 1" no longer show as steps of their own in the recipe sheet, the print view or a recipe's description. Saved favourites and recently viewed recipes are fixed when they are next read.
+
 ## [2.1.0] - 2026-12-04
 
 ### Added

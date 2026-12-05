@@ -1,6 +1,6 @@
 # Bugs resolved
 
-Every bug found in the v1 code review (items 1 to 23), plus #24 from manual testing, with the commit and file that fixes it in 2.0. Commit hashes are from the rebuild history in this repo.
+Every bug found in the v1 code review (items 1 to 23), plus #24 and #25 from manual testing, with the commit and file that fixes it in 2.0. Commit hashes are from the rebuild history in this repo.
 
 | Commit | Phase |
 |---|---|
@@ -36,3 +36,4 @@ Every bug found in the v1 code review (items 1 to 23), plus #24 from manual test
 | 22 | CRLF churn, no `.gitattributes`, `favicon_io.zip` in root, no preconnect, no noscript | Fixed | `e92c836` adds `.gitattributes` (`* text=auto eol=lf`), `.editorconfig`, ignores for the zip and `Zone.Identifier` files; `c8532d9` adds preconnect and noscript. The old v1 source files were removed in `1a1f2f8` |
 | 23 | Dead statements and duplicate selectors | Fixed | Not reproduced in the rebuilt stylesheets |
 | 24 | Nondeterministic pick on tied scores (found in manual testing, not in the handoff): `chicken, garlic, lemon` gave "Banana Pancakes" cold and "Apple Pie" after clearing history | Fixed | `2db8941` `compareScored` in `src/core/scoring.ts` orders by blended score desc, matched count desc, name asc; `tests/spin.test.ts` runs the cold and cached paths with different lookup timing and asserts the same pick. `src/api/loadRecipes.ts` was already in candidate order on both paths, now pinned by tests |
+| 25 | Step labels shown as steps (reported in manual testing): BBQ Pork Sloppy Joes showed "1", "2", "3" between its real steps, and other recipes showed "step 1". About a third of TheMealDB's meals put labels on lines of their own, and every line became a step | Fixed | `d61edfd` `cleanSteps` in `src/core/steps.ts`, used by `src/core/normalize.ts`; `src/storage/recipeCodec.ts` cleans stored recipes on read so saved favourites and recently viewed heal. Census in `docs/STEP_LABELS.md`; fixtures from it in `tests/fixtures/stepLabels.ts` |
