@@ -1,9 +1,8 @@
 import type { MealDbMeal, Recipe } from '../types';
 import { estimateCookTime } from './cookTime';
+import { cleanSteps, describeSteps } from './steps';
 
 const MAX_INGREDIENT_SLOTS = 20;
-const DESCRIPTION_LENGTH = 120;
-const FALLBACK_DESCRIPTION = 'No description available.';
 
 function orNull(value: string | null | undefined): string | null {
   return value ? value : null;
@@ -22,16 +21,10 @@ export function normalizeMeal(meal: MealDbMeal): Recipe {
     measurements.push(measure ? measure.trim() : '');
   }
 
+  // The raw text stays as it came; only the steps drop TheMealDB's step labels.
   const instructions = meal.strInstructions ?? '';
-  const steps = instructions
-    .split(/\r?\n/)
-    .map((step) => step.trim())
-    .filter((step) => step.length > 0);
-
-  const firstStep = steps[0];
-  const description = firstStep
-    ? `${firstStep.substring(0, DESCRIPTION_LENGTH)}...`
-    : FALLBACK_DESCRIPTION;
+  const steps = cleanSteps(instructions.split(/\r?\n/));
+  const description = describeSteps(steps);
 
   return {
     id: meal.idMeal,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeMeal } from '../src/core/normalize';
 import type { MealDbMeal } from '../src/types';
+import { SLOPPY_JOES } from './fixtures/stepLabels';
 
 function meal(overrides: Partial<MealDbMeal> = {}): MealDbMeal {
   return {
@@ -76,6 +77,23 @@ describe('normalizeMeal', () => {
     expect(recipe.instructions).toBe('');
     expect(recipe.steps).toEqual([]);
     expect(recipe.description).toBe('No description available.');
+  });
+
+  it('drops step labels: the reported recipe has six real steps and a real description', () => {
+    const recipe = normalizeMeal(meal({ strMeal: 'BBQ Pork Sloppy Joes', strInstructions: SLOPPY_JOES }));
+    expect(recipe.steps).toHaveLength(6);
+    expect(recipe.steps.some((step) => /^\d+$/.test(step))).toBe(false);
+    expect(recipe.description).toMatch(/^Preheat oven to 450 degrees\./);
+  });
+
+  it('keeps the raw instructions as they came, labels and all', () => {
+    const recipe = normalizeMeal(meal({ strInstructions: SLOPPY_JOES }));
+    expect(recipe.instructions).toBe(SLOPPY_JOES);
+  });
+
+  it('estimates cook time from the cleaned steps, not the labels', () => {
+    // Longest duration 25 minutes. 6 real steps: 25 + 18 = 43. The 12 raw lines would give 61.
+    expect(normalizeMeal(meal({ strInstructions: SLOPPY_JOES })).cookTime).toBe('30-60');
   });
 
   it('does not invent a cook time', () => {
