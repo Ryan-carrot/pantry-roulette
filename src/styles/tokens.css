@@ -38,11 +38,12 @@
   --size-24: 24px;           /* step numerals */
   --size-30: 30px;           /* card title */
   --size-34: 34px;           /* sheet title */
-  --logo-size: 32px;         /* the wheel beside the wordmark; index.html's width and height match */
+  --lockup-wheel: 56px;      /* header wheel height, about the name and tagline together; the img's height matches */
   --leading-body: 1.5;
   --leading-sheet: 1.55;
   --leading-display: 1.05;
   --tracking-display: -0.02em;
+  --tracking-tagline: 0.12em; /* the gold tagline under the name, as in the lockup */
 
   /* Spacing */
   --space-1: 4px;

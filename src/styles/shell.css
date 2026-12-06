@@ -1,8 +1,15 @@
 /* header, ingredient input, the vibe dial, the spin button */
 header.top { padding: var(--space-2) 0 var(--space-7); }
-.wordmark { display: flex; align-items: center; gap: var(--space-3); font-size: var(--size-22); font-weight: 800; font-variation-settings: "opsz" 96; }
-.wordmark img { flex: none; width: var(--logo-size); height: var(--logo-size); }
-.tagline { color: var(--text-3); font-size: var(--size-14); margin-top: var(--space-1); }
+/* the lockup from live parts: wheel left of name and tagline, centered; the wheel wraps above when the row will not fit */
+.lockup { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3) var(--space-4); }
+.lockup-wheel { flex: none; width: auto; height: var(--lockup-wheel); }
+.lockup-text { flex: none; text-align: center; }
+.wordmark { font-size: var(--size-30); font-weight: 800; font-variation-settings: "opsz" 96; white-space: nowrap; }
+/* gold here is the brand's, the one use of --accent that is not pressable. text-indent balances the trailing letter space */
+.tagline {
+  margin-top: var(--space-1); color: var(--accent); font-size: var(--size-13); font-weight: 500;
+  letter-spacing: var(--tracking-tagline); text-indent: var(--tracking-tagline); white-space: nowrap;
+}
 
 .field { display: block; }
 .field-label { display: block; color: var(--text-2); font-size: var(--size-14); margin-bottom: var(--space-2); }
