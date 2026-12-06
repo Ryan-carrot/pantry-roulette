@@ -185,3 +185,16 @@ Every design decision behind 2.0, one per line, with the reasoning, grouped by m
 - **The privacy page keeps the main page's header, `<h1>` included, and puts "Privacy" in an `<h2>`.** The brief asked for the same header; a test compares the two. A "Back to Pantry Roulette" link at the end of the content leads home.
 - **The privacy page says what GoatCounter notes with each count** (page, referrer, browser, system, language, screen width, country from IP), from its privacy policy. Saying "only a name" without that would not be the whole truth. It also says ingredients go to TheMealDB, so that "never collected" is not read as "never leaves the device".
 - **`resolveStorage` moved from `main.ts` to `src/browserStorage.ts`** so both pages share one fallback. It is outside `storage/` so it does not touch the hand-rewrite files.
+
+## Step labels (brief A)
+
+- **A census came before the fix.** 790 meals from TheMealDB, every line classified (`docs/STEP_LABELS.md`). 240 meals have a label on a line of its own, so the fix is sized to real data, not to the one reported recipe.
+- **Cleaning lives in its own module, `src/core/steps.ts`.** Normalizing a meal and reading a stored recipe both need it, and the label rules are the part most likely to grow. Alone, they are pure and tested against census fixtures without building a whole meal.
+- **Label-only lines are dropped and leading labels stripped.** "1", "2.", "step 1", "STEP 2:" are dropped; "1. Preheat", "13) Add", "STEP 1 - SAUCE" lose the label. Lines with no letter or digit (a check-box glyph, a zero-width space) are dropped too: the census found 100 of them showing as empty steps.
+- **A bare number with no punctuation is left alone.** "1 Preheat the oven" is a label but "5 Tbs. Cornstarch" and "2 tablespoons of oil" are not, and line by line they look the same. Only "Step N" or "N." or "N)" counts as a label. "1.5 cups" keeps its number.
+- **Short headings and notes stay.** "Cooking" and "Pro Tips:" carry meaning, and telling them from a short real step needs guessing.
+- **If cleaning would leave nothing, the original lines come back.** A recipe whose instructions are all labels still shows something rather than an empty method.
+- **Clean on read, in the recipe codec.** Favourites, recently viewed and the lookup cache all pass through `toRecipe`, so every stored copy heals the next time it is read, with no migration step and no version key. Writing back is not needed: the cleaning is cheap and idempotent.
+- **Description and cook time are re-derived only when cleaning changed the steps.** A broken recipe's description was "1...", and its cook time counted the labels as steps (BBQ Pork Sloppy Joes read as over 60 minutes, really 30 to 60). A clean recipe keeps exactly what was stored. `describeSteps` moved into `steps.ts` so normalizing and healing derive it the same way.
+- **The raw `instructions` stay as TheMealDB sent them.** The vibe engine reads the raw text, and keeping it means a better cleaner later can re-derive steps from the source rather than from an already-cleaned copy.
+- **Edits to `normalize.ts` (#53) and `recipeCodec.ts` (#64)** were made by the builder agent on Ryan's say-so, as the smallest wiring the fix needs. The hand rewrites should keep both calls.
