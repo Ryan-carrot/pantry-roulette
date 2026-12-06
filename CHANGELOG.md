@@ -2,7 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.1.1] - 2026-12-06
+
+### Changed
+
+- The header is the full logo: the detailed wheel beside the name, with the gold tagline under it, centered.
+- The README opens with a full-width banner.
 
 ### Fixed
 
