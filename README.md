@@ -1,4 +1,4 @@
-<h1><img src="design/brand/lockup.png" alt="Pantry Roulette" width="480"></h1>
+<h1 align="center"><img src="design/brand/readme-banner.png" alt="Pantry Roulette" width="100%"></h1>
 
 Tell it what's in your fridge, pick a vibe, and let it spin up a meal you can actually make tonight.
 

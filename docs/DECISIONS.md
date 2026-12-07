@@ -198,3 +198,15 @@ Every design decision behind 2.0, one per line, with the reasoning, grouped by m
 - **Description and cook time are re-derived only when cleaning changed the steps.** A broken recipe's description was "1...", and its cook time counted the labels as steps (BBQ Pork Sloppy Joes read as over 60 minutes, really 30 to 60). A clean recipe keeps exactly what was stored. `describeSteps` moved into `steps.ts` so normalizing and healing derive it the same way.
 - **The raw `instructions` stay as TheMealDB sent them.** The vibe engine reads the raw text, and keeping it means a better cleaner later can re-derive steps from the source rather than from an already-cleaned copy.
 - **Edits to `normalize.ts` (#53) and `recipeCodec.ts` (#64)** were made by the builder agent on Ryan's say-so, as the smallest wiring the fix needs. The hand rewrites should keep both calls.
+
+## Header lockup (brief B, 2.1.1)
+
+Supersedes the first four Logo entries above (the small top-down wheel inside the `<h1>`, sized by `--logo-size`): the header now shows the full lockup.
+
+- **Built from live parts, not the lockup image.** The image is drawn on the page colour; any mismatch with `--surface` (colour profiles, a future token change) would show as a box around it, while a transparent wheel on the real background cannot mismatch. The name stays a real `<h1>`: sharp at any zoom, read as the heading by screen readers and search engines, and in the display face. The tagline stays real text that scales with the user's font settings.
+- **The detailed wheel, not the top-down icon.** It is the wheel in the lockup Ryan drew. The top-down `icon.svg` remains only as the source of the favicon set; its copy in `public/` was unused and is removed.
+- **The wheel is 56px tall (`--lockup-wheel`), about the name plus tagline (55px measured).** Its width, 66, comes from the svg's 1032×880 viewBox. The `width` and `height` attributes reserve the space before the file loads; a test checks them against the token and the viewBox.
+- **The name is 30px, up from 22px.** At 30px the name and tagline balance the 56px wheel the way they do in `lockup.png`. The row is 303px wide, so it fits on one line from about 340px up.
+- **At 320px the wheel stacks above the name, by wrapping, not by a breakpoint.** The name and tagline never wrap, so the flex row wraps when it runs out of room. No width is hard-coded, so a change of font or size moves the wrap point with it. Measured: one row at 390 and 1024, stacked at 320, no horizontal scroll at any of the three.
+- **The tagline follows the lockup's capitals: "Spin the Wheel. Feed Yourself."** The brief gave this text. The social preview's alt text still quotes "Spin the wheel. Feed yourself." because it describes what that image shows.
+- **The gold tagline is the one use of `--accent` that is not pressable.** It is the brand's colour in the drawn lockup. Recorded in `design/SYSTEM.md` so it is not copied elsewhere.

@@ -22,33 +22,66 @@ function accessibleName(node: Node): string {
   return [...node.childNodes].map(accessibleName).join('');
 }
 
-describe('header logo', () => {
-  const h1 = doc.querySelector('header.top h1');
-  const logo = h1?.querySelector('img');
+const pages = ['index.html', 'privacy.html'].map((file) => ({
+  file,
+  doc: new DOMParser().parseFromString(readFileSync(resolve(root, file), 'utf8'), 'text/html'),
+}));
 
-  it('shows the wheel from a static file, as a decorative image', () => {
-    expect(logo?.getAttribute('src')).toBe('/icon.svg');
-    expect(logo?.getAttribute('alt')).toBe('');
-    expect(inPublic('/icon.svg')).toBe(true);
+/** The wheel's drawing size, from its viewBox, so the img keeps the file's proportions. */
+const WHEEL = '/wheel-detailed.svg';
+function wheelViewBox(): { width: number; height: number } {
+  const svg = readFileSync(resolve(root, 'public', WHEEL.slice(1)), 'utf8');
+  const [, , width = 0, height = 0] = (/viewBox="([^"]+)"/.exec(svg)?.[1] ?? '').split(/\s+/).map(Number);
+  return { width, height };
+}
+
+describe.each(pages)('header lockup on $file', ({ doc: page }) => {
+  const header = page.querySelector('header.top');
+  const h1 = header?.querySelector('h1');
+  const wheel = header?.querySelector('img');
+
+  it('shows the detailed wheel from a static file, as a decorative image', () => {
+    expect(wheel?.getAttribute('src')).toBe(WHEEL);
+    expect(wheel?.getAttribute('alt')).toBe('');
+    expect(inPublic(WHEEL)).toBe(true);
   });
 
-  it('sets width and height to the --logo-size token', () => {
-    const size = /--logo-size:\s*(\d+)px/.exec(tokens)?.[1];
-    expect(size).toBeDefined();
-    expect(logo?.getAttribute('width')).toBe(size);
-    expect(logo?.getAttribute('height')).toBe(size);
+  it('gives the wheel the --lockup-wheel height and the width its viewBox implies', () => {
+    const height = Number(/--lockup-wheel:\s*(\d+)px/.exec(tokens)?.[1]);
+    const box = wheelViewBox();
+    expect(height).toBeGreaterThan(0);
+    expect(wheel?.getAttribute('height')).toBe(String(height));
+    expect(wheel?.getAttribute('width')).toBe(String(Math.round((height * box.width) / box.height)));
   });
 
-  it('keeps the heading name exactly "Pantry Roulette"', () => {
+  it('keeps the wheel out of the h1, whose name is exactly "Pantry Roulette"', () => {
     expect(h1).not.toBeNull();
+    expect(h1?.querySelector('img')).toBeNull();
     expect(h1?.hasAttribute('aria-label')).toBe(false);
     expect(h1?.hasAttribute('aria-labelledby')).toBe(false);
     expect(accessibleName(h1 as Node).trim()).toBe('Pantry Roulette');
+    expect(page.querySelectorAll('h1')).toHaveLength(1);
   });
 
-  it('keeps one h1, the tagline and the page title', () => {
-    expect(doc.querySelectorAll('h1')).toHaveLength(1);
-    expect(doc.querySelector('header.top .tagline')?.textContent).toBe('Spin the wheel. Feed yourself.');
+  it('puts the tagline in a <p> under the name, outside the h1', () => {
+    const tagline = header?.querySelector('p.tagline');
+    expect(tagline?.textContent).toBe('Spin the Wheel. Feed Yourself.');
+    expect(h1?.contains(tagline ?? null)).toBe(false);
+  });
+
+  it('no longer shows the small top-down icon', () => {
+    expect(header?.querySelector('img[src="/icon.svg"]')).toBeNull();
+  });
+});
+
+describe('retired header icon', () => {
+  it('removes public/icon.svg and the --logo-size token, and keeps the source in design/brand/', () => {
+    expect(inPublic('/icon.svg')).toBe(false);
+    expect(tokens).not.toContain('--logo-size');
+    expect(existsSync(resolve(root, 'design/brand/icon.svg'))).toBe(true);
+  });
+
+  it('keeps the page title', () => {
     expect(doc.title).toBe('Pantry Roulette');
   });
 });
