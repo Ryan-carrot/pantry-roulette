@@ -8,6 +8,10 @@ export const HEAT_WORDS =
 /** British kitchen words the copy must not use. Typed labels are removed before this is checked. */
 const BRITISH = /\b(courgettes?|aubergines?|coriander|spring onions?|kitchen paper|hob|frying pan|grill|tins?|mince|chilli|yoghurt|crisps|cling film|tray|colour|flavour|centre|litres?|grams?)\b/i;
 
+const HOT_THROUGH = 'hot all the way through';
+/** Words that mean a step is still heating something. */
+const ACTIVE_HEAT = /\b(microwav\w*|simmer\w*|bak(e|ing)|fry|fried|frying|cook|roast\w*|stir-fry|toast\w*|broil\w*|melt\w*|reheat\w*|boil\w*)\b|\bheat (the|1|2)\b|\bwarm (the|in)\b/i;
+
 /** A step that heats oil or butter... */
 const FAT_HEATED = /\b(heat|melt)\s+[\d/]+\s+(tablespoons?|inch)\s+of\s+(oil|butter)\b/i;
 /** ...must put something into it in the same step. */
@@ -105,9 +109,29 @@ export function dishProblems(dish: Dish, labels: readonly string[]): string[] {
     }
   }
 
-  // reheated food ends up hot all the way through
-  if (archetype.served === 'hot' && !dish.steps.some((step) => step.includes('hot all the way through'))) {
-    say('hot dish never says "hot all the way through"');
+  // reheated food ends up hot all the way through, said once, on the step that finishes the heating
+  const hotSteps = dish.steps.flatMap((step, i) => (step.includes(HOT_THROUGH) ? [i] : []));
+  const hotCount = dish.steps.reduce((n, step) => n + step.split(HOT_THROUGH).length - 1, 0);
+  const wantsHot = archetype.served === 'hot' && !archetype.fromRaw;
+  if (wantsHot && hotCount !== 1) say(`says "${HOT_THROUGH}" ${hotCount} times, not once`);
+  if (!wantsHot && hotCount !== 0) say(`says "${HOT_THROUGH}" on a dish that is not reheated`);
+  const last = hotSteps[hotSteps.length - 1];
+  if (last !== undefined) {
+    for (const step of dish.steps.slice(last + 1)) {
+      if (ACTIVE_HEAT.test(strip(step, usedDisplays))) say(`heats again after "${HOT_THROUGH}": "${step}"`);
+    }
+  }
+
+  // a pot never simmers plain liquid: a step that boils or simmers names a leftover that is not the liquid
+  const solids = used.filter((item) => item.bucket !== 'stock' && item.bucket !== 'sauce').map((item) => item.display);
+  for (const step of dish.steps) {
+    if (/\b(simmer|boil)/i.test(step) && !solids.some((display) => hasPhrase(step, display))) say(`simmers plain liquid: "${step}"`);
+  }
+
+  // name things plainly
+  for (const step of dish.steps) {
+    const vague = /\bthe (beaten )?mixture\b|\bthe pieces\b/i.exec(step);
+    if (vague) say(`"${vague[0]}" instead of naming it: "${step}"`);
   }
 
   // no empty steps: fat that is heated gets something put in it, and every basic is used

@@ -136,10 +136,12 @@ describe('dealRemix', () => {
     }
   });
 
-  it('keeps every ordinary sweep fridge that could fill 4 pots at 4 or more', () => {
-    for (const labels of SWEEP_FRIDGES) {
-      if (possibleDishes(labels).length >= 4) expect(families(labels).size, labels.join(', ')).toBeGreaterThanOrEqual(4);
-    }
+  it('costs no sweep fridge its fourth pot through families, except the one recorded in DECISIONS', () => {
+    // since the brief A3 minimums, two fridges have 4 dishes in 3 families: hash and potato
+    // cakes in one, stir-fry and noodles in the other, so each deals 3
+    const known = ['ham, stuffing, cranberry sauce, rolls, sweet potatoes', 'chicken stock, carrots, celery, noodles'];
+    const short = SWEEP_FRIDGES.filter((labels) => possibleDishes(labels).length >= 4 && families(labels).size < 4).map((labels) => labels.join(', '));
+    expect(short).toEqual(known);
   });
 
   it('lets a dish claim a single leftover only when that is all there is', () => {

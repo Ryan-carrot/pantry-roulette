@@ -70,6 +70,7 @@ describe('archetype table', () => {
       const cells = (row ?? '').split('|').map((cell) => cell.trim());
       const forms = cells[3]?.split(',').map((form) => form.trim()) ?? [];
       expect(forms.sort(), archetype.id).toEqual([...acceptedForms(archetype)].sort());
+      expect(cells[4], `${archetype.id} minimum`).toBe(archetype.minimum);
       expect(cells[5], `${archetype.id} family`).toBe(archetype.family ?? 'none');
     }
   });

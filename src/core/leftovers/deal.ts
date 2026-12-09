@@ -49,6 +49,7 @@ function build(archetype: Archetype, usable: readonly Item[]): Dish | null {
       if (got.length >= (slot.max ?? 1)) break;
       if (taken.has(item) || (slot.ingredientOnly && item.kind === 'dish')) continue;
       if (slot.rejects?.test(item.display)) continue;
+      if (slot.only && !slot.only.test(item.display)) continue;
       if (!slot.accepts.includes(roleOf(item))) continue;
       got.push(item);
       taken.add(item);
@@ -60,8 +61,11 @@ function build(archetype: Archetype, usable: readonly Item[]): Dish | null {
   /* a dish is a combination: one leftover alone is only a dish when it is all there is */
   if (taken.size < Math.min(2, usable.length)) return null;
 
+  if (archetype.minUses !== undefined && taken.size < archetype.minUses) return null;
+
   const picks: Picks = {
     of: (...names) => names.flatMap((name) => bySlot.get(name) ?? []),
+    count: () => taken.size,
     one: (name) => bySlot.get(name)?.[0],
     need(name) {
       const item = bySlot.get(name)?.[0];
@@ -69,6 +73,7 @@ function build(archetype: Archetype, usable: readonly Item[]): Dish | null {
       return item;
     },
   };
+  if (archetype.isMeal && !archetype.isMeal(picks)) return null;
   const written = archetype.write(picks);
   return {
     id: archetype.id,
