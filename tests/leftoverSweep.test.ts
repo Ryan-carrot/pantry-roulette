@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BUCKET_BY_FORM, POT_COUNTS, classify, dealRemix, possibleDishes } from '../src/core/leftovers';
 import { ARCHETYPES, acceptedForms } from '../src/core/leftovers/archetypes';
@@ -57,6 +59,16 @@ describe('archetype table', () => {
       const buckets = acceptedForms(archetype).map((form) => BUCKET_BY_FORM[form]);
       if (archetype.taste === 'savory') expect(buckets, archetype.id).not.toContain('sweet');
       else for (const bucket of ['protein', 'veg', 'sauce', 'stock', 'herb']) expect(buckets, archetype.id).not.toContain(bucket);
+    }
+  });
+
+  it('matches the compatibility table in docs/LEFTOVERS.md', () => {
+    const doc = readFileSync(resolve(process.cwd(), 'docs/LEFTOVERS.md'), 'utf8');
+    for (const archetype of ARCHETYPES) {
+      const row = doc.split('\n').find((line) => line.startsWith(`| \`${archetype.id}\` |`));
+      expect(row, archetype.id).toBeDefined();
+      const forms = (row ?? '').split('|')[3]?.split(',').map((form) => form.trim()) ?? [];
+      expect(forms.sort(), archetype.id).toEqual([...acceptedForms(archetype)].sort());
     }
   });
 });
