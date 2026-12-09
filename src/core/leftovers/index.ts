@@ -4,5 +4,6 @@
  */
 export { parseLeftovers, MAX_LABELS, MAX_LABEL_LENGTH, type ParsedLeftovers } from './parse';
 export { classify, roleOf, isUsable, foodWordsIn } from './classify';
+export { dealServe, dealRemix, possibleDishes, shuffle, POT_COUNTS, type DealOptions, type RemixOptions } from './deal';
 export { BUCKET_BY_FORM, type Bucket, type Form } from './vocabulary';
 export type { Item, Dish, Pot, ServePot, RemixPot, RemixDeal } from './types';
