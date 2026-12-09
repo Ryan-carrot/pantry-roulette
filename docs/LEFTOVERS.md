@@ -22,15 +22,14 @@ The logic behind Leftover Roulette, in `src/core/leftovers/`. It reads what the 
 
 ## Classification order
 
-English names the food last: "chicken stock" is stock, "garlic bread" is bread, "turkey gravy" is gravy. So the head noun decides, not the longest word.
+English puts the food first and what goes with it after a joining word: "rice with green beans" is rice, "chicken in gravy" is chicken. Inside a name it puts the food last: "chicken stock" is stock, "garlic bread" is bread, "turkey gravy" is gravy.
 
-1. **The longest phrase of two or more words wins.** "cream cheese", "ice cream", "hot dog buns", "mac and cheese". This runs over the whole label, so a phrase can span a cut word: "mac and cheese" is one phrase, not "mac" and "cheese".
-2. **Otherwise the head noun wins.** Cut the label at the first "with", "in", "on", "and" or "&", then take the last word the vocabulary knows in what is left. "chicken in sauce" is chicken. Cuts and shapes ("steak", "wings", "chops", "ribs", "fillet") count only when nothing else in the label is known, so "lamb chops" is lamb and "salmon steak" is fish, while "steak" alone is beef.
-3. **Otherwise the item is `other`.** It is never cooked and comes back in `unused`.
+1. **Cut at the first joining word.** The label is cut at the first "with", "in", "on", "and" or "&", unless a vocabulary phrase spans that word: "mac and cheese", "corn on the cob", "half and half" and "fish and chips" stay whole. Everything after the cut is ignored.
+2. **In what is left, the longest phrase of two or more words wins.** "cream cheese", "ice cream", "hot dog buns", "egg fried rice".
+3. **Otherwise the last known word wins.** Cuts and shapes ("steak", "wings", "chops", "ribs", "fillet") count only when nothing else in the label is known, so "lamb chops" is lamb and "salmon steak" is fish, while "steak" alone is beef.
+4. **Otherwise the item is `other`.** It is never cooked and comes back in `unused`.
 
 Plurals match their singular ("carrots", "berries", "potatoes"). Accents and apostrophes are ignored ("crème fraîche", "shepherd's pie"). British spellings are accepted as input: courgette, aubergine, crisps, mince, yoghurt, chilli, coriander, spring onions.
-
-One known effect of rule 1: a phrase after a cut word still wins, so "rice with green beans" is green beans, not rice. The brief fixes this order. Splitting a label like that into two items would be the fix, if it matters.
 
 ### Display names
 

@@ -1,13 +1,15 @@
 /**
  * Work out what a typed leftover is. Pure.
  *
- * English puts the food last ("chicken stock" is stock, "garlic bread" is
- * bread), so the head noun decides, not the longest word. The order:
- *  1. the longest phrase of two or more words in the vocabulary ("mac and cheese");
- *  2. otherwise the head noun: cut the label at the first "with", "in", "on",
- *     "and" or "&", then take the last word the vocabulary knows. Cuts and
- *     shapes ("steak", "wings") count only when nothing else is known;
- *  3. otherwise "other".
+ * English puts the food first and what goes with it after a joining word
+ * ("rice with green beans" is rice), and inside a name it puts the food last
+ * ("chicken stock" is stock, "garlic bread" is bread). The order:
+ *  1. cut the label at the first "with", "in", "on", "and" or "&", unless a
+ *     vocabulary phrase spans that word ("mac and cheese", "corn on the cob");
+ *  2. in the part that is left, the longest phrase of two or more words wins;
+ *  3. otherwise the last word the vocabulary knows wins. Cuts and shapes
+ *     ("steak", "wings") count only when nothing else is known;
+ *  4. otherwise "other".
  */
 import type { Item } from './types';
 import { BUCKET_BY_FORM, VOCABULARY, type Form, type VocabEntry } from './vocabulary';
@@ -87,7 +89,18 @@ function phraseAt(tokens: readonly string[], start: number): Phrase | undefined 
   );
 }
 
-/** Rule 1: the longest multi-word phrase anywhere in the label. A tie goes to the later one. */
+/** Rule 1: the tokens before the first cut word that no phrase spans. */
+function headOf(tokens: readonly string[]): readonly string[] {
+  const spanned = new Set<number>();
+  for (let i = 0; i < tokens.length; i++) {
+    const phrase = phraseAt(tokens, i);
+    if (phrase) for (let k = i; k < i + phrase.words.length; k++) spanned.add(k);
+  }
+  const cut = tokens.findIndex((token, i) => CUT_WORDS.has(token) && !spanned.has(i));
+  return cut > 0 ? tokens.slice(0, cut) : tokens;
+}
+
+/** Rule 2: the longest multi-word phrase. A tie goes to the later one. */
 function longestPhrase(tokens: readonly string[]): VocabEntry | undefined {
   let best: Phrase | undefined;
   for (let i = 0; i < tokens.length; i++) {
@@ -97,13 +110,11 @@ function longestPhrase(tokens: readonly string[]): VocabEntry | undefined {
   return best?.entry;
 }
 
-/** Rule 2: the last known word before the first cut word. */
-function headNoun(tokens: readonly string[]): VocabEntry | undefined {
-  const cut = tokens.findIndex((token) => CUT_WORDS.has(token));
-  const head = cut > 0 ? tokens.slice(0, cut) : tokens;
+/** Rule 3: the last known word, preferring any word that is not a cut or a shape. */
+function lastKnownWord(tokens: readonly string[]): VocabEntry | undefined {
   let weak: VocabEntry | undefined;
-  for (let i = head.length - 1; i >= 0; i--) {
-    const entry = lookupWord(head[i] ?? '');
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const entry = lookupWord(tokens[i] ?? '');
     if (!entry) continue;
     if (!entry.weak) return entry;
     weak ??= entry;
@@ -131,8 +142,8 @@ export function classify(label: string): Item {
   const cached = cache.get(label);
   if (cached) return cached;
 
-  const tokens = tokenize(label);
-  const entry = longestPhrase(tokens) ?? headNoun(tokens);
+  const head = headOf(tokenize(label));
+  const entry = longestPhrase(head) ?? lastKnownWord(head);
   const display = displayOf(label);
   let item: Item;
   if (!entry) {

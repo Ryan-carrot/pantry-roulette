@@ -108,10 +108,26 @@ describe('classify', () => {
     expect(roleOf(classify('cold rice'))).toBe('rice');
   });
 
-  it('lets the longest multi-word phrase win, even across a cut word', () => {
+  it('cuts at the first with, in, on, and or & before looking for the food', () => {
+    expect(classify('rice with green beans').form).toBe('rice');
+    expect(classify('chicken in gravy').form).toBe('chicken');
+    expect(classify('pasta on the side with peas').form).toBe('pasta');
+    expect(classify('gravy and turkey').form).toBe('gravy');
+  });
+
+  it('does not cut inside a phrase that spans the cut word', () => {
+    expect(classify('mac and cheese').actsAs).toBe('pasta');
     expect(classify('mac & cheese').actsAs).toBe('pasta');
-    expect(classify('rice with green beans').form).toBe('veg');
+    expect(classify('corn on the cob').form).toBe('veg');
+    expect(classify('half and half').form).toBe('cream');
+    expect(classify('mac and cheese with bacon').actsAs).toBe('pasta');
+    expect(classify('leftover mac and cheese and peas').actsAs).toBe('pasta');
+  });
+
+  it('lets the longest phrase win in the part before the cut', () => {
     expect(classify('egg fried rice').actsAs).toBe('rice');
+    expect(classify('hot dog buns with mustard').form).toBe('bread');
+    expect(classify('green beans with bacon').form).toBe('veg');
   });
 
   it('keeps the typed label and lowercases it', () => {
