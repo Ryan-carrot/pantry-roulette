@@ -47,6 +47,11 @@ export interface Written {
 
 export interface Archetype {
   readonly id: string;
+  /**
+   * Near-identical archetypes share a family, and a deal holds at most one dish
+   * from each (yogurt bowls and trifle are the same three leftovers in a bowl).
+   */
+  readonly family?: string;
   readonly taste: 'savory' | 'sweet';
   /** Hot dishes reheat leftovers, so a step must say they end up hot all the way through. */
   readonly served: 'hot' | 'cold';
@@ -79,6 +84,7 @@ const isBread = (item: Item) => (item.actsAs ?? item.form) === 'bread';
 export const ARCHETYPES: readonly Archetype[] = [
   {
     id: 'fried-rice',
+    family: 'wok',
     taste: 'savory',
     served: 'hot',
     minutes: 15,
@@ -119,6 +125,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'stir-fry',
+    family: 'wok',
     taste: 'savory',
     served: 'hot',
     minutes: 15,
@@ -155,6 +162,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'noodles',
+    family: 'wok',
     taste: 'savory',
     served: 'hot',
     minutes: 15,
@@ -194,6 +202,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'hash',
+    family: 'potato-skillet',
     taste: 'savory',
     served: 'hot',
     minutes: 20,
@@ -329,6 +338,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'pasta-toss',
+    family: 'pasta',
     taste: 'savory',
     served: 'hot',
     minutes: 15,
@@ -373,6 +383,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'pasta-bake',
+    family: 'pasta',
     taste: 'savory',
     served: 'hot',
     minutes: 40,
@@ -582,6 +593,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'open-face',
+    family: 'meat-in-sauce',
     taste: 'savory',
     served: 'hot',
     minutes: 15,
@@ -619,6 +631,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'smothered',
+    family: 'meat-in-sauce',
     taste: 'savory',
     served: 'hot',
     minutes: 20,
@@ -695,6 +708,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'frittata',
+    family: 'egg-pan',
     taste: 'savory',
     served: 'hot',
     minutes: 25,
@@ -736,6 +750,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'scramble',
+    family: 'egg-pan',
     taste: 'savory',
     served: 'hot',
     minutes: 10,
@@ -886,6 +901,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'potato-cakes',
+    family: 'potato-skillet',
     taste: 'savory',
     served: 'hot',
     minutes: 20,
@@ -919,6 +935,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'loaded-potatoes',
+    family: 'potato-bake',
     taste: 'savory',
     served: 'hot',
     minutes: 25,
@@ -955,6 +972,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'potato-topped-pie',
+    family: 'potato-bake',
     taste: 'savory',
     served: 'hot',
     minutes: 40,
@@ -1058,6 +1076,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'french-toast',
+    family: 'sweet-bread',
     taste: 'sweet',
     served: 'hot',
     minutes: 15,
@@ -1085,6 +1104,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'bread-pudding',
+    family: 'sweet-bread',
     taste: 'sweet',
     served: 'hot',
     minutes: 50,
@@ -1146,6 +1166,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'trifle',
+    family: 'sweet-bowl',
     taste: 'sweet',
     served: 'cold',
     minutes: 10,
@@ -1173,6 +1194,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'yogurt-bowls',
+    family: 'sweet-bowl',
     taste: 'sweet',
     served: 'cold',
     minutes: 5,
@@ -1196,6 +1218,7 @@ export const ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'sundaes',
+    family: 'sweet-bowl',
     taste: 'sweet',
     served: 'cold',
     minutes: 10,
@@ -1245,6 +1268,13 @@ export const ARCHETYPES: readonly Archetype[] = [
     },
   },
 ];
+
+const FAMILY_BY_ID = new Map(ARCHETYPES.map((archetype) => [archetype.id, archetype.family ?? archetype.id]));
+
+/** The family a dish id belongs to. An archetype with no family is a family of one. */
+export function familyOf(id: string): string {
+  return FAMILY_BY_ID.get(id) ?? id;
+}
 
 /** Every form an archetype takes, in slot order. This is its row in the compatibility table. */
 export function acceptedForms(archetype: Archetype): Form[] {

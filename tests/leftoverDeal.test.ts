@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { POT_COUNTS, classify, dealRemix, dealServe, possibleDishes, type RemixPot } from '../src/core/leftovers';
-import { EVERYDAY_FRIDGES } from './fixtures/leftoverFridges';
+import { POT_COUNTS, classify, dealRemix, dealServe, familyOf, possibleDishes, type RemixPot } from '../src/core/leftovers';
+import { EVERYDAY_FRIDGES, SWEEP_FRIDGES } from './fixtures/leftoverFridges';
 import { seededRandom } from './helpers/seededRandom';
 
 const THANKSGIVING = ['roast turkey', 'mashed potatoes', 'bacon', 'gravy', 'green beans'];
 const ids = (pots: readonly RemixPot[]) => pots.map((pot) => pot.dish.id);
+/** How many pots a fridge can fill: one per family of the dishes it can make. */
+const families = (labels: readonly string[]) => new Set(possibleDishes(labels).map((dish) => familyOf(dish.id)));
 
 /** The model takes its randomness from the caller. Nothing here may reach Math.random. */
 beforeEach(() => {
@@ -81,20 +83,28 @@ describe('dealRemix', () => {
   it('deals dishes that are not in the history first', () => {
     const all = possibleDishes(THANKSGIVING).map((dish) => dish.id);
     expect(all.length).toBeGreaterThanOrEqual(8);
-    const first = ids(dealRemix(THANKSGIVING, 4, { random: seededRandom(9) }).pots);
-    const second = ids(dealRemix(THANKSGIVING, 4, { random: seededRandom(10), history: first }).pots);
-    expect(second.filter((id) => first.includes(id))).toEqual([]);
+    for (let seed = 1; seed <= 20; seed++) {
+      const first = ids(dealRemix(THANKSGIVING, 4, { random: seededRandom(seed) }).pots);
+      const second = ids(dealRemix(THANKSGIVING, 4, { random: seededRandom(seed + 100), history: first }).pots);
+      const freshFamilies = new Set(all.filter((id) => !first.includes(id)).map(familyOf));
+      // every family with an undealt dish is used before any dish comes back
+      expect(second.filter((id) => first.includes(id)), `seed ${seed}`).toHaveLength(Math.max(0, 4 - freshFamilies.size));
+    }
   });
 
   it('fills from the least recently dealt when every dish is in the history', () => {
     const all = possibleDishes(THANKSGIVING).map((dish) => dish.id);
     const history = [...all].reverse(); // oldest first, so the last few of `all` are the oldest
     const dealt = ids(dealRemix(THANKSGIVING, 3, { random: seededRandom(11), history }).pots);
-    expect(dealt.sort()).toEqual(history.slice(0, 3).sort());
+    const oldestPerFamily: string[] = [];
+    for (const id of history) {
+      if (!oldestPerFamily.some((taken) => familyOf(taken) === familyOf(id))) oldestPerFamily.push(id);
+    }
+    expect(dealt.sort()).toEqual(oldestPerFamily.slice(0, 3).sort());
   });
 
   it('keeps dealing 5 across 50 deals with the history carried forward', () => {
-    expect(possibleDishes(THANKSGIVING).length).toBeGreaterThanOrEqual(5);
+    expect(families(THANKSGIVING).size).toBeGreaterThanOrEqual(5);
     let history: string[] = [];
     for (let seed = 1; seed <= 50; seed++) {
       const dealt = ids(dealRemix(THANKSGIVING, 5, { random: seededRandom(seed), history }).pots);
@@ -106,8 +116,29 @@ describe('dealRemix', () => {
 
   it('deals fewer only when the fridge cannot make more', () => {
     for (const labels of EVERYDAY_FRIDGES) {
-      const possible = possibleDishes(labels).length;
-      expect(dealRemix(labels, 5, { random: seededRandom(1) }).pots).toHaveLength(Math.min(5, possible));
+      expect(dealRemix(labels, 5, { random: seededRandom(1) }).pots).toHaveLength(Math.min(5, families(labels).size));
+    }
+  });
+
+  it('deals at most one dish from each family', () => {
+    for (const labels of SWEEP_FRIDGES) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const dealt = ids(dealRemix(labels, 5, { random: seededRandom(seed) }).pots).map(familyOf);
+        expect(new Set(dealt).size, `[${labels.join(', ')}] seed ${seed}`).toBe(dealt.length);
+      }
+    }
+  });
+
+  it('never deals yogurt bowls and trifle together', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const dealt = ids(dealRemix(['strawberries', 'yogurt', 'gravy', 'cake'], 4, { random: seededRandom(seed) }).pots);
+      expect(dealt.includes('yogurt-bowls') && dealt.includes('trifle'), `seed ${seed}`).toBe(false);
+    }
+  });
+
+  it('keeps every ordinary sweep fridge that could fill 4 pots at 4 or more', () => {
+    for (const labels of SWEEP_FRIDGES) {
+      if (possibleDishes(labels).length >= 4) expect(families(labels).size, labels.join(', ')).toBeGreaterThanOrEqual(4);
     }
   });
 

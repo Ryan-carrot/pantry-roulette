@@ -115,48 +115,57 @@ An archetype that cannot keep these rules is dropped, not excused.
 
 ## Compatibility table
 
-Each row is one archetype and every form it takes. The tests read this table and fail if it drifts from the code. "Needs" lists the slots a dish cannot be made without.
+Each row is one archetype, every form it takes, and its family. The tests read this table and fail if it drifts from the code. "Needs" lists the slots a dish cannot be made without.
 
-| Archetype | Dish | Takes | Needs |
-|---|---|---|---|
-| `fried-rice` | savory, hot | rice, aromatic, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, veg, greens, egg, stir-fry-sauce, herb, citrus | rice |
-| `stir-fry` | savory, hot | veg, greens, aromatic, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, stir-fry-sauce, herb, citrus | veg or greens |
-| `noodles` | savory, hot | noodles, aromatic, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, veg, greens, egg, stir-fry-sauce, herb, citrus | noodles |
-| `hash` | savory, hot | potato, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, beans, veg, greens, egg, condiment, dip, herb | potato |
-| `soup` | savory, hot | stock, aromatic, veg, tomato-sauce, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, greens, noodles, pasta, rice, potato, grain, cream, cheese, herb, citrus | one of veg, or chicken/turkey/beef/pork/ham/lamb/bacon/sausage/fish/seafood/tofu/beans, or greens |
-| `curry` | savory, hot | curry-sauce, aromatic, veg, chicken, turkey, lamb, beef, pork, beans, tofu, seafood, boiled-egg, potato, greens, rice, grain, flatbread, yogurt, cream, herb, citrus | curry-sauce; one of veg, or chicken/turkey/lamb/beef/pork/beans/tofu/seafood/boiled-egg, or potato, or greens |
-| `pasta-toss` | savory, hot | pasta, tomato-sauce, meat-sauce, cream-sauce, pesto, aromatic, veg, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, beans, greens, cream, cheese, herb, citrus | pasta |
-| `pasta-bake` | savory, hot | pasta, tomato-sauce, meat-sauce, cream-sauce, cream, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, beans, veg, greens, cheese, herb | pasta; one of tomato-sauce/meat-sauce/cream-sauce/cream, or cheese |
-| `rice-bake` | savory, hot | rice, cream-sauce, meat-sauce, tomato-sauce, cream, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, beans, veg, greens, cheese, herb | rice; one of cream-sauce/meat-sauce/tomato-sauce/cream, or cheese |
-| `nachos` | savory, hot | chips, cheese, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, beans, meat-sauce, veg, raw, dip, cream, herb, citrus | chips; cheese |
-| `quesadillas` | savory, hot | tortilla, flatbread, cheese, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, beans, seafood, meat-sauce, veg, greens, dip, cream, herb | tortilla or flatbread; cheese |
-| `wraps` | savory, hot | tortilla, flatbread, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, meat-sauce, veg, condiment, cheese, raw, dip, cream, dressing, herb, citrus | tortilla or flatbread; one of chicken/turkey/beef/pork/ham/lamb/bacon/sausage/fish/seafood/tofu/beans, or meat-sauce |
-| `sandwiches` | savory, hot | bread, flatbread, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, egg, cheese, condiment, pesto, raw | bread or flatbread; one of chicken/turkey/beef/pork/ham/lamb/bacon/sausage/fish/seafood, or cheese, or egg |
-| `open-face` | savory, hot | bread, gravy, meat-sauce, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, potato, veg, cheese, herb | bread; gravy or meat-sauce |
-| `smothered` | savory, hot | chicken, turkey, beef, pork, ham, lamb, sausage, gravy, meat-sauce, tomato-sauce, cream-sauce, veg, greens, rice, potato, pasta, grain, bread, cheese, herb | chicken or turkey or beef or pork or ham or lamb or sausage; gravy or meat-sauce or tomato-sauce or cream-sauce |
-| `savory-bread-pudding` | savory, hot | bread, egg, milk, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, veg, greens, cheese, herb | bread; egg |
-| `frittata` | savory, hot | egg, veg, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, potato, pasta, greens, cheese, herb | egg; one of veg, or chicken/turkey/beef/pork/ham/lamb/bacon/sausage/fish, or potato, or pasta, or greens, or cheese |
-| `scramble` | savory, hot | egg, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, veg, greens, cheese, condiment, dip, herb | egg; one of chicken/turkey/beef/pork/ham/lamb/bacon/sausage/fish, or veg, or greens, or cheese |
-| `bowls` | savory, hot | rice, grain, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, veg, greens, boiled-egg, raw, cheese, dip, dressing, pesto, stir-fry-sauce, herb, citrus | rice or grain |
-| `salad` | savory, cold | raw, veg, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, boiled-egg, cheese, bread, flatbread, chips, dressing, dip, pesto, herb, citrus | raw |
-| `sheet-pan` | savory, hot | veg, potato, aromatic, sausage, chicken, turkey, ham, pork, beef, lamb, bacon, beans, tofu, herb, citrus | one of veg, or potato |
-| `potato-cakes` | savory, hot | potato, egg, ham, bacon, sausage, turkey, chicken, beef, fish, seafood, veg, greens, cheese, herb, cream, condiment, dip | potato |
-| `loaded-potatoes` | savory, hot | potato, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, beans, meat-sauce, veg, cheese, cream, dip, condiment, herb | potato; one of chicken/turkey/beef/pork/ham/lamb/bacon/sausage/beans, or meat-sauce, or cheese |
-| `potato-topped-pie` | savory, hot | potato, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, beans, gravy, meat-sauce, tomato-sauce, cream-sauce, veg, greens, cheese | potato; one of chicken/turkey/beef/pork/ham/lamb/bacon/sausage/beans, or veg |
-| `fritters` | savory, hot | veg, greens, egg, ham, bacon, turkey, chicken, fish, seafood, cheese, herb, cream, dip, condiment, yogurt | veg or greens |
-| `flatbread-pizzas` | savory, hot | flatbread, tortilla, bread, tomato-sauce, pesto, meat-sauce, cream-sauce, cheese, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, veg, greens, herb | flatbread or tortilla or bread; tomato-sauce or pesto or meat-sauce or cream-sauce; cheese |
-| `french-toast` | sweet, hot | bread, egg, milk, fruit, fresh-fruit, sweet-sauce, spread, chocolate, yogurt, ice-cream | bread; egg |
-| `bread-pudding` | sweet, hot | bread, egg, milk, fruit, chocolate, spread, sweet-sauce, ice-cream | bread; egg |
-| `fruit-crisp` | sweet, hot | fruit, cereal, dessert, ice-cream, yogurt, sweet-sauce | fruit |
-| `trifle` | sweet, cold | dessert, fruit, fresh-fruit, yogurt, sweet-sauce, chocolate, spread | dessert; one of fruit/fresh-fruit, or yogurt, or sweet-sauce |
-| `yogurt-bowls` | sweet, cold | yogurt, fruit, fresh-fruit, dessert, chocolate, spread, sweet-sauce, cereal | yogurt |
-| `sundaes` | sweet, cold | ice-cream, fruit, fresh-fruit, dessert, chocolate, spread, sweet-sauce, cereal | ice-cream |
-| `snack-plate` | savory, cold | dip, flatbread, bread, chips, cheese | dip; one of flatbread/bread, or chips |
+| Archetype | Dish | Takes | Needs | Family |
+|---|---|---|---|---|
+| `fried-rice` | savory, hot | rice, aromatic, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, veg, greens, egg, stir-fry-sauce, herb, citrus | rice | wok |
+| `stir-fry` | savory, hot | veg, greens, aromatic, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, stir-fry-sauce, herb, citrus | veg or greens | wok |
+| `noodles` | savory, hot | noodles, aromatic, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, veg, greens, egg, stir-fry-sauce, herb, citrus | noodles | wok |
+| `hash` | savory, hot | potato, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, beans, veg, greens, egg, condiment, dip, herb | potato | potato-skillet |
+| `soup` | savory, hot | stock, aromatic, veg, tomato-sauce, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, greens, noodles, pasta, rice, potato, grain, cream, cheese, herb, citrus | one of veg, or chicken/turkey/beef/pork/ham/lamb/bacon/sausage/fish/seafood/tofu/beans, or greens | none |
+| `curry` | savory, hot | curry-sauce, aromatic, veg, chicken, turkey, lamb, beef, pork, beans, tofu, seafood, boiled-egg, potato, greens, rice, grain, flatbread, yogurt, cream, herb, citrus | curry-sauce; one of veg, or chicken/turkey/lamb/beef/pork/beans/tofu/seafood/boiled-egg, or potato, or greens | none |
+| `pasta-toss` | savory, hot | pasta, tomato-sauce, meat-sauce, cream-sauce, pesto, aromatic, veg, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, beans, greens, cream, cheese, herb, citrus | pasta | pasta |
+| `pasta-bake` | savory, hot | pasta, tomato-sauce, meat-sauce, cream-sauce, cream, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, beans, veg, greens, cheese, herb | pasta; one of tomato-sauce/meat-sauce/cream-sauce/cream, or cheese | pasta |
+| `rice-bake` | savory, hot | rice, cream-sauce, meat-sauce, tomato-sauce, cream, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, beans, veg, greens, cheese, herb | rice; one of cream-sauce/meat-sauce/tomato-sauce/cream, or cheese | none |
+| `nachos` | savory, hot | chips, cheese, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, beans, meat-sauce, veg, raw, dip, cream, herb, citrus | chips; cheese | none |
+| `quesadillas` | savory, hot | tortilla, flatbread, cheese, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, beans, seafood, meat-sauce, veg, greens, dip, cream, herb | tortilla or flatbread; cheese | none |
+| `wraps` | savory, hot | tortilla, flatbread, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, meat-sauce, veg, condiment, cheese, raw, dip, cream, dressing, herb, citrus | tortilla or flatbread; one of chicken/turkey/beef/pork/ham/lamb/bacon/sausage/fish/seafood/tofu/beans, or meat-sauce | none |
+| `sandwiches` | savory, hot | bread, flatbread, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, egg, cheese, condiment, pesto, raw | bread or flatbread; one of chicken/turkey/beef/pork/ham/lamb/bacon/sausage/fish/seafood, or cheese, or egg | none |
+| `open-face` | savory, hot | bread, gravy, meat-sauce, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, potato, veg, cheese, herb | bread; gravy or meat-sauce | meat-in-sauce |
+| `smothered` | savory, hot | chicken, turkey, beef, pork, ham, lamb, sausage, gravy, meat-sauce, tomato-sauce, cream-sauce, veg, greens, rice, potato, pasta, grain, bread, cheese, herb | chicken or turkey or beef or pork or ham or lamb or sausage; gravy or meat-sauce or tomato-sauce or cream-sauce | meat-in-sauce |
+| `savory-bread-pudding` | savory, hot | bread, egg, milk, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, veg, greens, cheese, herb | bread; egg | none |
+| `frittata` | savory, hot | egg, veg, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, potato, pasta, greens, cheese, herb | egg; one of veg, or chicken/turkey/beef/pork/ham/lamb/bacon/sausage/fish, or potato, or pasta, or greens, or cheese | egg-pan |
+| `scramble` | savory, hot | egg, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, veg, greens, cheese, condiment, dip, herb | egg; one of chicken/turkey/beef/pork/ham/lamb/bacon/sausage/fish, or veg, or greens, or cheese | egg-pan |
+| `bowls` | savory, hot | rice, grain, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, veg, greens, boiled-egg, raw, cheese, dip, dressing, pesto, stir-fry-sauce, herb, citrus | rice or grain | none |
+| `salad` | savory, cold | raw, veg, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, fish, seafood, tofu, beans, boiled-egg, cheese, bread, flatbread, chips, dressing, dip, pesto, herb, citrus | raw | none |
+| `sheet-pan` | savory, hot | veg, potato, aromatic, sausage, chicken, turkey, ham, pork, beef, lamb, bacon, beans, tofu, herb, citrus | one of veg, or potato | none |
+| `potato-cakes` | savory, hot | potato, egg, ham, bacon, sausage, turkey, chicken, beef, fish, seafood, veg, greens, cheese, herb, cream, condiment, dip | potato | potato-skillet |
+| `loaded-potatoes` | savory, hot | potato, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, beans, meat-sauce, veg, cheese, cream, dip, condiment, herb | potato; one of chicken/turkey/beef/pork/ham/lamb/bacon/sausage/beans, or meat-sauce, or cheese | potato-bake |
+| `potato-topped-pie` | savory, hot | potato, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, beans, gravy, meat-sauce, tomato-sauce, cream-sauce, veg, greens, cheese | potato; one of chicken/turkey/beef/pork/ham/lamb/bacon/sausage/beans, or veg | potato-bake |
+| `fritters` | savory, hot | veg, greens, egg, ham, bacon, turkey, chicken, fish, seafood, cheese, herb, cream, dip, condiment, yogurt | veg or greens | none |
+| `flatbread-pizzas` | savory, hot | flatbread, tortilla, bread, tomato-sauce, pesto, meat-sauce, cream-sauce, cheese, chicken, turkey, beef, pork, ham, lamb, bacon, sausage, veg, greens, herb | flatbread or tortilla or bread; tomato-sauce or pesto or meat-sauce or cream-sauce; cheese | none |
+| `french-toast` | sweet, hot | bread, egg, milk, fruit, fresh-fruit, sweet-sauce, spread, chocolate, yogurt, ice-cream | bread; egg | sweet-bread |
+| `bread-pudding` | sweet, hot | bread, egg, milk, fruit, chocolate, spread, sweet-sauce, ice-cream | bread; egg | sweet-bread |
+| `fruit-crisp` | sweet, hot | fruit, cereal, dessert, ice-cream, yogurt, sweet-sauce | fruit | none |
+| `trifle` | sweet, cold | dessert, fruit, fresh-fruit, yogurt, sweet-sauce, chocolate, spread | dessert; one of fruit/fresh-fruit, or yogurt, or sweet-sauce | sweet-bowl |
+| `yogurt-bowls` | sweet, cold | yogurt, fruit, fresh-fruit, dessert, chocolate, spread, sweet-sauce, cereal | yogurt | sweet-bowl |
+| `sundaes` | sweet, cold | ice-cream, fruit, fresh-fruit, dessert, chocolate, spread, sweet-sauce, cereal | ice-cream | sweet-bowl |
+| `snack-plate` | savory, cold | dip, flatbread, bread, chips, cheese | dip; one of flatbread/bread, or chips | none |
 
 ## Dealing
 
 - `possibleDishes(labels)` builds every archetype against the whole fridge. Each archetype gets its own copy, so dishes compete for the best items instead of taking them in table order.
-- Dishes not in `history` come first, the ones that use the most of the fridge first, with the shuffle breaking ties. Then dishes from the history, least recently dealt first. So the pot count is met whenever the fridge can make that many dishes, however long the history.
+- Dishes not in `history` come first, the ones that use the most of the fridge first, with the shuffle breaking ties. Then dishes from the history, least recently dealt first. So the pot count is met whenever the fridge can make dishes from that many families, however long the history.
+- **At most one dish per family.** Some archetypes make near twins from the same leftovers, so they share a family and a deal holds at most one of them. Skipped dishes do not count toward the pot count; the next candidate fills the pot. The families:
+  - `wok`: fried rice, stir-fry, noodles. The same pan, the same sauce and the same leftovers, with or without a starch.
+  - `egg-pan`: frittata, scramble. The same eggs and fillings, set or stirred.
+  - `pasta`: skillet pasta, pasta bake. The same pasta and sauce, on the stove or in the oven.
+  - `potato-skillet`: hash, potato cakes. Potatoes and meat fried crisp, loose or shaped.
+  - `potato-bake`: loaded potatoes, potato-topped pie. Potatoes and meat baked, with the potatoes under or on top.
+  - `meat-in-sauce`: smothered meat, open-face sandwiches. Meat reheated in gravy or chili and spooned over a base.
+  - `sweet-bread`: French toast, bread pudding. Bread soaked in sweet egg and cooked.
+  - `sweet-bowl`: yogurt bowls, trifle, sundaes. Sweet leftovers spooned over yogurt or ice cream, or layered.
 - The dealt pots are shuffled again, so their order says nothing about fit.
 - The count is clamped to 3, 4 or 5; anything that is not a number deals 4.
 
@@ -173,8 +182,9 @@ Each row is one archetype and every form it takes. The tests read this table and
 1. Add an entry to `ARCHETYPES` in `archetypes.ts` with a unique id, its taste (savory or sweet), whether it is served hot or cold, minutes, a blurb and its slots. Mark the slots it cannot do without `required`, and use `needsOneOf` when any one of several will do.
 2. Write the name and steps from the picks with `the()` and `named()`, so every leftover is named by its display. Name a pantry item only if it is in `basics`. Do not use a food word in a step unless it comes from a pick or the basics.
 3. In a hot dish, end the reheating step with "until hot all the way through". Use `temp()` for oven temperatures.
-4. Add its row to the compatibility table above. The archetype test fails until the row matches the code.
-5. Add a fridge to `EXTRA_FRIDGES` in `tests/fixtures/leftoverFridges.ts` that builds it, so the sweep checks its output.
+4. If it makes near twins of an existing archetype from the same leftovers, give both the same `family`.
+5. Add its row to the compatibility table above. The archetype test fails until the row matches the code.
+6. Add a fridge to `EXTRA_FRIDGES` in `tests/fixtures/leftoverFridges.ts` that builds it, so the sweep checks its output.
 
 ## Tests
 

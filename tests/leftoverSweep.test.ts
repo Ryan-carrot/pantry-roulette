@@ -67,8 +67,10 @@ describe('archetype table', () => {
     for (const archetype of ARCHETYPES) {
       const row = doc.split('\n').find((line) => line.startsWith(`| \`${archetype.id}\` |`));
       expect(row, archetype.id).toBeDefined();
-      const forms = (row ?? '').split('|')[3]?.split(',').map((form) => form.trim()) ?? [];
+      const cells = (row ?? '').split('|').map((cell) => cell.trim());
+      const forms = cells[3]?.split(',').map((form) => form.trim()) ?? [];
       expect(forms.sort(), archetype.id).toEqual([...acceptedForms(archetype)].sort());
+      expect(cells[5], `${archetype.id} family`).toBe(archetype.family ?? 'none');
     }
   });
 });

@@ -2,7 +2,7 @@
  * Deal the pots. Pure: every bit of chance comes from the `random` the caller
  * passes in, so the same arguments always give the same deal.
  */
-import { ARCHETYPES, type Archetype, type Picks } from './archetypes';
+import { ARCHETYPES, familyOf, type Archetype, type Picks } from './archetypes';
 import { classify, isUsable, roleOf } from './classify';
 import type { Dish, Item, RemixDeal, RemixPot, ServePot } from './types';
 
@@ -98,7 +98,8 @@ function potCount(count: number): number {
  *
  * Dishes not in the history go first, best fit first (the ones that use the
  * most of the fridge; the shuffle breaks ties). Then the rest, least recently
- * dealt first. Fewer pots come back only when the fridge cannot make more.
+ * dealt first. At most one dish comes from each family, so near twins never
+ * share a deal. Fewer pots come back only when the fridge cannot make more.
  * The pots are shuffled at the end, so their order says nothing about fit.
  */
 export function dealRemix(labels: readonly string[], count: number, { random, history = [] }: RemixOptions): RemixDeal {
@@ -112,10 +113,19 @@ export function dealRemix(labels: readonly string[], count: number, { random, hi
   const stale = shuffle(dishes.filter((dish) => lastDealt.has(dish.id)), random).sort(
     (a, b) => (lastDealt.get(a.id) ?? 0) - (lastDealt.get(b.id) ?? 0),
   );
-  const picked = shuffle([...fresh, ...stale].slice(0, potCount(count)), random);
+  const wanted = potCount(count);
+  const picked: Dish[] = [];
+  const families = new Set<string>();
+  for (const dish of [...fresh, ...stale]) {
+    if (picked.length === wanted) break;
+    const family = familyOf(dish.id);
+    if (families.has(family)) continue;
+    families.add(family);
+    picked.push(dish);
+  }
+  const pots: RemixPot[] = shuffle(picked, random).map((dish) => ({ kind: 'remix', dish }));
 
   const used = new Set(picked.flatMap((dish) => dish.uses));
-  const pots: RemixPot[] = picked.map((dish) => ({ kind: 'remix', dish }));
   return {
     pots,
     unused: labels.filter((label) => !used.has(label) && !asIs.includes(label)),
