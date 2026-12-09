@@ -2,6 +2,7 @@ import { cookTimeLabel } from '../core/cookTime';
 import type { AddResult } from '../storage/favourites';
 import type { Recipe } from '../types';
 import { el, replaceChildren } from './el';
+import { byId, createSheet, type OpenOptions } from './sheet';
 
 export interface ModalOptions {
   /** Print the recipe. Return false when the print window could not be opened. */
@@ -10,10 +11,7 @@ export interface ModalOptions {
   onSave: (recipe: Recipe) => AddResult;
 }
 
-export interface OpenOptions {
-  /** An element to tip away while the sheet is open (the result region holding the card). */
-  tip?: HTMLElement;
-}
+export type { OpenOptions };
 
 export interface RecipeModal {
   open(recipe: Recipe, trigger: HTMLElement | null, options?: OpenOptions): void;
@@ -21,24 +19,16 @@ export interface RecipeModal {
   isOpen(): boolean;
 }
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
-
-function byId<T extends HTMLElement>(root: Document, id: string): T {
-  const node = root.getElementById(id);
-  if (!node) throw new Error(`Missing #${id} in the sheet markup`);
-  return node as T;
-}
-
 /**
  * The recipe sheet: B's structure in C's skin. A scrolling body (image,
  * eyebrow, title, meta row, checkable ingredients, numbered steps) and a
- * pinned bar with Save, Print and Close. Focus is trapped while open and
- * returned to the trigger on every close path. Ticks live only while open.
+ * pinned bar with Save, Print and Close. The sheet shell (./sheet.ts) does the
+ * showing, hiding, focus and keyboard work; this module fills the content and
+ * runs Save and Print. Ticks live only while open.
  */
 export function createModal(root: Document, options: ModalOptions): RecipeModal {
-  const sheet = byId<HTMLDivElement>(root, 'recipe-modal');
-  const overlay = root.getElementById('overlay');
-  const scroll = byId<HTMLDivElement>(root, 'modal-card');
+  let current: Recipe | null = null;
+  const sheet = createSheet(root, { onClose: () => { current = null; } });
   const image = byId<HTMLImageElement>(root, 'modal-image');
   const category = byId<HTMLElement>(root, 'modal-category');
   const title = byId<HTMLElement>(root, 'modal-title');
@@ -50,13 +40,6 @@ export function createModal(root: Document, options: ModalOptions): RecipeModal 
   const saveButton = byId<HTMLButtonElement>(root, 'modal-save-btn');
   const saveText = byId<HTMLElement>(root, 'modal-save-text');
   const printButton = byId<HTMLButtonElement>(root, 'modal-print-btn');
-  const closeButton = byId<HTMLButtonElement>(root, 'modal-close-btn');
-
-  let current: Recipe | null = null;
-  let returnTo: HTMLElement | null = null;
-  let tipped: HTMLElement | null = null;
-
-  function isOpen(): boolean { return !sheet.classList.contains('hidden'); }
 
   function setSaved(saved: boolean): void {
     saveButton.setAttribute('aria-pressed', String(saved));
@@ -103,55 +86,12 @@ export function createModal(root: Document, options: ModalOptions): RecipeModal 
     setSaved(options.isSaved(recipe));
   }
 
-  function onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && isOpen()) { event.preventDefault(); close(); }
-  }
-
-  function trapTab(event: KeyboardEvent): void {
-    if (event.key !== 'Tab') return;
-    const focusable = [...sheet.querySelectorAll<HTMLElement>(FOCUSABLE)];
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (!first || !last) return;
-    const active = root.activeElement;
-    if (event.shiftKey && active === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
-  }
-
   function open(recipe: Recipe, trigger: HTMLElement | null, openOptions: OpenOptions = {}): void {
     current = recipe;
-    returnTo = trigger ?? (root.activeElement as HTMLElement | null);
     fill(recipe);
-    tipped = openOptions.tip ?? null;
-    tipped?.classList.add('away');
-    overlay?.classList.add('on');
-    sheet.classList.remove('hidden');
-    scroll.scrollTop = 0;
-    root.body.classList.add('modal-open');
-    root.addEventListener('keydown', onKeydown);
-    /* the rise is delayed a beat behind the card tip; the class drives the CSS transition */
-    requestAnimationFrame(() => sheet.classList.add('open'));
-    closeButton.focus();
+    sheet.open(trigger, openOptions);
   }
 
-  function close(): void {
-    if (!isOpen()) return;
-    sheet.classList.remove('open');
-    sheet.classList.add('hidden');
-    overlay?.classList.remove('on');
-    tipped?.classList.remove('away');
-    tipped = null;
-    root.body.classList.remove('modal-open');
-    root.removeEventListener('keydown', onKeydown);
-    current = null;
-    const target = returnTo;
-    returnTo = null;
-    if (target && target.isConnected) target.focus();
-  }
-
-  sheet.addEventListener('keydown', trapTab);
-  closeButton.addEventListener('click', close);
-  overlay?.addEventListener('click', close);
   printButton.addEventListener('click', () => {
     if (!current) return;
     status.textContent = options.onPrint(current) ? '' : 'Printing was blocked. Allow pop-ups for this site and try again.';
@@ -164,5 +104,5 @@ export function createModal(root: Document, options: ModalOptions): RecipeModal 
     setSaved(true);
   });
 
-  return { open, close, isOpen };
+  return { open, close: sheet.close, isOpen: sheet.isOpen };
 }

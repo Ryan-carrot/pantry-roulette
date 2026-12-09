@@ -210,3 +210,8 @@ Supersedes the first four Logo entries above (the small top-down wheel inside th
 - **At 320px the wheel stacks above the name, by wrapping, not by a breakpoint.** The name and tagline never wrap, so the flex row wraps when it runs out of room. No width is hard-coded, so a change of font or size moves the wrap point with it. Measured: one row at 390 and 1024, stacked at 320, no horizontal scroll at any of the three.
 - **The tagline follows the lockup's capitals: "Spin the Wheel. Feed Yourself."** The brief gave this text. The social preview's alt text still quotes "Spin the wheel. Feed yourself." because it describes what that image shows.
 - **The gold tagline is the one use of `--accent` that is not pressable.** It is the brand's colour in the drawn lockup. Recorded in `design/SYSTEM.md` so it is not copied elsewhere.
+
+## Sheet shell (brief B, before 2.2.0)
+
+- **The general half of the recipe sheet moved to `src/ui/sheet.ts`.** Leftover Roulette needs a sheet too, and the handoff carried its own copy of the focus trap, Escape and scroll lock, which had already drifted (its Tab trap listened on the document, ours on the sheet). One shell means one place to fix. `createModal` keeps its API and fills the content and runs Save and Print; the shell shows, hides, traps focus and returns it.
+- **The shell owns behavior, not markup.** A caller's HTML holds the content and the action bar, so the recipe sheet keeps Save, Print and Close and the leftovers sheet can have Close alone. The shell needs four ids (the sheet, its scrolling body, the Close button, and an optional overlay), defaulting to the recipe sheet's, plus an `onClose` hook for the caller's own state.
