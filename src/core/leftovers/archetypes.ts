@@ -13,7 +13,7 @@
  * - raw-only items appear only in steps with no heat;
  * - American English, temperatures as °F (°C), no em dashes.
  */
-import { named, temp, the, titleCase } from './text';
+import { listOf, named, temp, the, titleCase } from './text';
 import type { Item } from './types';
 import type { Form } from './vocabulary';
 
@@ -66,6 +66,10 @@ function slot(name: string, accepts: readonly Form[], options: Omit<Slot, 'name'
 }
 
 const sentence = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join('');
+/** Clauses joined as "a and b" or "a, b, and c", ending in a full stop. */
+const clauses = (...parts: (string | false | undefined)[]) => `${listOf(parts.filter((part): part is string => Boolean(part)))}.`;
+/** A basic is listed only when a step uses it. */
+const basicsFor = (...entries: (string | false | undefined)[]) => entries.filter((entry): entry is string => Boolean(entry));
 const finish = (items: readonly Item[]) => items.length > 0 && `Finish with ${the(items)}.`;
 const splash = (sauce: Item | undefined) =>
   `Splash in ${sauce ? the([sauce]) : 'a little soy sauce'}, toss, and taste for salt.`;
@@ -99,12 +103,13 @@ export const ARCHETYPES: readonly Archetype[] = [
         steps: [
           sentence(
             'Heat 1 tablespoon of oil in a large skillet over high heat.',
-            aromatic.length > 0 && ` Add ${the(aromatic)} and stir for 30 seconds.`,
+            aromatic.length > 0 && ` Add ${the(aromatic)} and stir for 30 seconds, then add`,
+            aromatic.length === 0 && ' Add',
+            ` ${the([p.need('base')])}, press it flat, and leave it alone for 3 minutes so the bottom turns crisp.`,
           ),
-          `Add ${the([p.need('base')])}, press it flat, and leave it alone for 3 minutes so the bottom turns crisp.`,
           heroes.length > 0
             ? `Add ${the(heroes)} and stir-fry for 4 to 5 minutes, until everything is hot all the way through.`
-            : 'Stir-fry for 3 minutes more, until it is hot all the way through.',
+            : 'Stir-fry for 3 minutes more, until hot all the way through.',
           egg && `Push everything to one side, crack ${the([egg])} into the space, and scramble until fully set, then stir it all together.`,
           splash(sauce),
           finish(p.of('finish')),
@@ -135,9 +140,10 @@ export const ARCHETYPES: readonly Archetype[] = [
         steps: [
           sentence(
             'Heat 1 tablespoon of oil in a large skillet or wok over high heat.',
-            aromatic.length > 0 && ` Add ${the(aromatic)} and stir for 30 seconds.`,
+            aromatic.length > 0 && ` Add ${the(aromatic)} and stir for 30 seconds, then add`,
+            aromatic.length === 0 && ' Add',
+            ` ${the(p.of('veg'))} and stir-fry for 3 to 4 minutes, until just tender.`,
           ),
-          `Add ${the(p.of('veg'))} and stir-fry for 3 to 4 minutes, until just tender.`,
           protein.length > 0
             ? `Add ${the(protein)} and stir-fry for 3 minutes more, until everything is hot all the way through.`
             : 'Keep stir-frying for 2 minutes, until everything is hot all the way through.',
@@ -213,13 +219,12 @@ export const ARCHETYPES: readonly Archetype[] = [
           `Heat 2 tablespoons of oil in a large skillet over medium-high heat. Add ${the([base])}, breaking up any big pieces, press flat, and cook for 5 minutes without stirring, until crisp and brown underneath.`,
           others.length > 0
             ? `Stir in ${the(others)} and cook for 5 minutes more, turning now and then, until everything is hot all the way through.`
-            : 'Turn and cook for 5 minutes more, until it is hot all the way through.',
+            : 'Turn and cook for 5 minutes more, until hot all the way through.',
           egg && `Make 4 small wells, crack ${the([egg])} into them, cover, and cook for 4 to 5 minutes, until the whites are fully set.`,
-          sentence(
+          clauses(
             'Season with salt and pepper',
-            herbs.length > 0 && `, scatter ${the(herbs)} over the top`,
-            side.length > 0 && `, and serve with ${the(side)}`,
-            '.',
+            herbs.length > 0 && `scatter ${the(herbs)} over the top`,
+            side.length > 0 && `serve with ${the(side)}`,
           ),
         ],
       };
@@ -253,14 +258,13 @@ export const ARCHETYPES: readonly Archetype[] = [
       const topping = p.of('top', 'finish');
       return {
         name: named('Soup', p.of('protein', 'veg', 'greens', 'starch')),
-        basics: stock ? ['oil', 'salt', 'pepper'] : ['oil', 'salt', 'pepper', 'broth or water'],
+        basics: basicsFor(softened.length > 0 && 'oil', 'salt', 'pepper', !stock && 'broth or water'),
         steps: [
+          softened.length > 0 &&
+            `Heat 1 tablespoon of oil in a large pot over medium heat. Add ${the(softened)} and cook for 5 minutes, stirring, until softened.`,
           sentence(
-            'Heat 1 tablespoon of oil in a large pot over medium heat.',
-            softened.length > 0 && ` Add ${the(softened)} and cook for 5 minutes, stirring, until softened.`,
-          ),
-          sentence(
-            stock ? `Pour in ${the([stock])}, adding water to make about 4 cups` : 'Pour in 4 cups of broth or water',
+            softened.length > 0 ? 'Pour in ' : 'Pour ',
+            stock ? `${the([stock])}${softened.length > 0 ? '' : ' into a large pot'}, adding water to make about 4 cups` : `4 cups of broth or water${softened.length > 0 ? '' : ' into a large pot'}`,
             tomato && ` and ${the([tomato])}`,
             ', bring to a boil, then lower the heat and simmer for 10 minutes',
             added.length === 0 && ', until everything is tender and hot all the way through',
@@ -300,13 +304,16 @@ export const ARCHETYPES: readonly Archetype[] = [
       const topping = p.of('top', 'finish');
       return {
         name: named('Curry', p.of('protein', 'veg', 'greens', 'potato')),
-        basics: ['oil', 'salt'],
+        basics: basicsFor(softened.length > 0 && 'oil', 'salt'),
         steps: [
+          softened.length > 0 &&
+            `Heat 1 tablespoon of oil in a large pot over medium heat. Add ${the(softened)} and cook for 5 minutes, until softened.`,
           sentence(
-            'Heat 1 tablespoon of oil in a large pot over medium heat.',
-            softened.length > 0 && ` Add ${the(softened)} and cook for 5 minutes, until softened.`,
+            softened.length > 0 ? 'Add ' : 'Put ',
+            the(p.of('sauce', 'protein', 'potato')),
+            softened.length > 0 ? '' : ' in a large pot',
+            ' and bring to a gentle simmer. Cook for 10 minutes, stirring now and then, until everything is hot all the way through, and taste for salt.',
           ),
-          `Add ${the(p.of('sauce', 'protein', 'potato'))} and bring to a gentle simmer. Cook for 10 minutes, stirring now and then, until everything is hot all the way through.`,
           greens.length > 0 && `Stir in ${the(greens)} for the last 2 minutes, until wilted.`,
           base && `Microwave ${the([base])}, covered, until hot all the way through.`,
           bread && `Warm ${the([bread])} in a dry skillet for 1 minute a side.`,
@@ -345,16 +352,18 @@ export const ARCHETYPES: readonly Archetype[] = [
       const cheese = p.of('cheese');
       const herbs = p.of('finish');
       const heroes = p.of('protein', 'veg', 'greens', 'sauce', 'cheese');
+      const fried = [...softened, ...protein];
       return {
         name: base.kind === 'dish' ? named(titleCase(base.display), heroes) : named('Skillet Pasta', heroes),
-        basics: ['oil', 'salt', 'pepper'],
+        basics: basicsFor(fried.length > 0 && 'oil', 'salt', 'pepper'),
         steps: [
-          sentence(
-            'Heat 1 tablespoon of oil in a large skillet over medium heat.',
-            softened.length > 0 && ` Add ${the(softened)} and cook for 5 minutes, until tender.`,
-          ),
-          protein.length > 0 && `Add ${the(protein)} and cook for 2 minutes.`,
-          `Add ${the([base, ...p.of('sauce', 'cream')])} with a splash of water, cover, and cook for 5 minutes, stirring now and then, until everything is hot all the way through.`,
+          fried.length > 0 &&
+            sentence(
+              'Heat 1 tablespoon of oil in a large skillet over medium heat.',
+              softened.length > 0 && ` Add ${the(softened)} and cook for 5 minutes, until tender.`,
+              protein.length > 0 && ` Add ${the(protein)} and cook for 2 minutes.`,
+            ),
+          `${fried.length > 0 ? 'Add' : 'Put'} ${the([base, ...p.of('sauce', 'cream')])}${fried.length > 0 ? '' : ' in a large skillet'} with a splash of water, cover, and cook for 5 minutes, stirring now and then, until everything is hot all the way through.`,
           greens.length > 0 && `Stir in ${the(greens)} until wilted.`,
           cheese.length > 0 && `Take it off the heat and stir in ${the(cheese)}.`,
           sentence('Season with salt and pepper', herbs.length > 0 && ` and scatter ${the(herbs)} over the top`, '.'),
@@ -527,11 +536,11 @@ export const ARCHETYPES: readonly Archetype[] = [
         name: named('Warm Wraps', p.of('protein', 'chili', 'veg')),
         basics: ['oil', 'salt'],
         steps: [
-          `Heat 1 tablespoon of oil in a skillet over medium-high heat. Add ${the(p.of('protein', 'chili', 'veg'))} and cook, stirring, for 5 minutes, until hot all the way through.`,
+          `Heat 1 tablespoon of oil in a skillet over medium-high heat. Add ${the(p.of('protein', 'chili', 'veg'))} and a pinch of salt and cook, stirring, for 5 minutes, until hot all the way through.`,
           sauce && `Stir in ${the([sauce])}.`,
           `Warm ${the([p.need('base')])} in a dry skillet for 30 seconds a side.`,
-          sentence('Fill them with the hot filling', cheese.length > 0 && ` and ${the(cheese)}`, '.'),
-          cold.length > 0 ? `Add ${the(cold)} last, cold, and fold them up.` : 'Fold them up and eat them while they are warm.',
+          sentence('Spoon the hot filling down the middle', cheese.length > 0 && ` and add ${the(cheese)}`, '.'),
+          cold.length > 0 ? `Add ${the(cold)} last, cold, and fold to close.` : 'Fold to close and eat while warm.',
         ],
       };
     },
@@ -560,14 +569,13 @@ export const ARCHETYPES: readonly Archetype[] = [
         basics: ['butter'],
         steps: [
           egg && `Fry ${the([egg])} in a little butter over medium heat until the whites and yolks are fully set.`,
-          sentence(
+          clauses(
             `Split or slice ${the([p.need('base')])}`,
-            spread.length > 0 && ` and spread the insides with ${the(spread)}`,
-            '.',
+            spread.length > 0 && `spread the insides with ${the(spread)}`,
+            `fill with ${the(p.of('protein', 'egg', 'cheese'))}`,
           ),
-          `Fill them with ${the(p.of('protein', 'egg', 'cheese'))}, then butter the outsides.`,
-          'Cook in a skillet over medium heat for 3 to 4 minutes a side, pressing down with a spatula, until golden and hot all the way through.',
-          raw.length > 0 && `Open them up, tuck in ${the(raw)}, and serve.`,
+          'Butter the outsides and cook in a skillet over medium heat for 3 to 4 minutes a side, pressing down with a spatula, until golden and hot all the way through.',
+          raw.length > 0 && `Open each one, tuck in ${the(raw)}, and serve.`,
         ],
       };
     },
@@ -599,12 +607,11 @@ export const ARCHETYPES: readonly Archetype[] = [
             ? `Warm ${the([sauce])} in a saucepan over medium heat. Add ${the(protein)} and simmer for 5 minutes, until hot all the way through.`
             : `Warm ${the([sauce])} in a saucepan over medium heat, stirring, until it bubbles and is hot all the way through.`,
           side.length > 0 && `Microwave ${the(side)}, covered, until hot all the way through.`,
-          `Toast ${the([p.need('base')])} and divide it between plates.`,
-          sentence(
+          `Toast ${the([p.need('base')])} and divide between plates.`,
+          clauses(
             'Spoon everything from the saucepan over the top',
-            topping.length > 0 && `, scatter ${the(topping)} over it`,
-            side.length > 0 && `, and serve ${the(side)} alongside`,
-            '.',
+            topping.length > 0 && `scatter ${the(topping)} over it`,
+            side.length > 0 && `serve ${the(side)} alongside`,
           ),
         ],
       };
@@ -634,23 +641,20 @@ export const ARCHETYPES: readonly Archetype[] = [
       const cheese = p.one('cheese');
       return {
         name: named(`Smothered ${titleCase((first ?? sauce).display)}`, [...more, sauce]),
-        basics: ['oil'],
+        basics: basicsFor(veg && 'oil'),
         steps: [
           `Slice or chop ${the(p.of('protein'))} into thick pieces.`,
+          veg && `Heat 1 tablespoon of oil in a skillet over medium heat. Add ${the([veg])} and cook for 5 minutes, until tender.`,
           sentence(
-            'Heat 1 tablespoon of oil in a skillet over medium heat.',
-            veg && ` Add ${the([veg])} and cook for 5 minutes, until tender.`,
-          ),
-          sentence(
-            `Add ${the([sauce])} and the pieces`,
+            veg ? `Add ${the([sauce])} and the pieces` : `Put ${the([sauce])} and the pieces in a skillet over medium heat`,
             greens && `, with ${the([greens])} on top`,
             ', cover, and simmer for 8 to 10 minutes, turning once, until everything is hot all the way through.',
           ),
-          cheese && `Scatter ${the([cheese])} over the top, cover, and let it melt for 1 minute.`,
+          cheese && `Scatter ${the([cheese])} over the top and cover for 1 minute to melt.`,
           base &&
             (isBread(base) && base.kind === 'ingredient'
-              ? `Toast ${the([base])} and spoon everything over it.`
-              : `Microwave ${the([base])}, covered, until hot all the way through, and spoon everything over it.`),
+              ? `Toast ${the([base])}, divide between plates, and spoon everything over the top.`
+              : `Microwave ${the([base])}, covered, until hot all the way through, divide between plates, and spoon everything over the top.`),
           finish(p.of('finish')),
         ],
       };
@@ -716,16 +720,13 @@ export const ARCHETYPES: readonly Archetype[] = [
         basics: ['oil', 'salt', 'pepper'],
         steps: [
           `Heat the oven to ${temp(400)}.`,
+          `Beat ${the([p.need('egg')])} with a pinch of salt and pepper${herbs.length > 0 ? ` and ${the(herbs)}` : ''}.`,
           sentence(
             'Heat 1 tablespoon of oil in an ovenproof skillet over medium heat.',
             veg.length > 0 && ` Add ${the(veg)} and cook for 5 minutes, until tender.`,
             warmed.length > 0 && ` Add ${the(warmed)} and cook for 3 minutes, until hot all the way through.`,
-          ),
-          sentence(
-            `Beat ${the([p.need('egg')])} with a pinch of salt and pepper`,
-            herbs.length > 0 && ` and ${the(herbs)}`,
-            ', pour into the skillet',
-            cheese.length > 0 && `, and scatter ${the(cheese)} on top`,
+            ' Pour in the beaten mixture',
+            cheese.length > 0 && ` and scatter ${the(cheese)} on top`,
             '.',
           ),
           'Cook for 2 minutes without stirring, then move the skillet to the oven for 10 to 12 minutes, until the center is fully set and it is hot all the way through.',
@@ -758,11 +759,12 @@ export const ARCHETYPES: readonly Archetype[] = [
         name: named('Scramble', p.of('protein', 'veg', 'greens', 'cheese')),
         basics: ['butter', 'salt', 'pepper'],
         steps: [
+          `Beat ${the([p.need('egg')])} with a pinch of salt and pepper.`,
           sentence(
             'Melt 1 tablespoon of butter in a skillet over medium heat.',
             fill.length > 0 && ` Add ${the(fill)} and cook for 3 to 4 minutes, until hot all the way through.`,
+            ' Pour in the beaten mixture.',
           ),
-          `Beat ${the([p.need('egg')])} with a pinch of salt and pepper and pour them in.`,
           'Turn the heat to low and stir slowly until fully cooked, with no runny parts, and hot all the way through.',
           cheese.length > 0 && `Fold in ${the(cheese)} and take the skillet off the heat.`,
           (side.length > 0 || herbs.length > 0) &&
@@ -795,16 +797,16 @@ export const ARCHETYPES: readonly Archetype[] = [
       const herbs = p.of('finish');
       return {
         name: named(`${titleCase(base.display)} Bowls`, p.of('protein', 'veg', 'egg', 'raw', 'cheese', 'sauce', 'finish')),
-        basics: ['oil', 'salt'],
+        basics: basicsFor(hot.length > 0 && 'oil', 'salt'),
         steps: [
           `Microwave ${the([base])}, covered with a damp paper towel, until hot all the way through, then divide it between bowls.`,
           hot.length > 0 &&
-            `Heat 1 tablespoon of oil in a skillet over medium-high heat and cook ${the(hot)} for 4 to 5 minutes, until hot all the way through. Pile it on top.`,
+            `Heat 1 tablespoon of oil in a skillet over medium-high heat and cook ${the(hot)} for 4 to 5 minutes, until hot all the way through. Pile everything on top.`,
           cold.length > 0 && `Add ${the(cold)} on the side, cold.`,
-          sentence(
-            sauce ? `Spoon ${the([sauce])} over the top` : 'Season with salt',
-            herbs.length > 0 && ` and finish with ${the(herbs)}`,
-            '.',
+          clauses(
+            'Season with salt',
+            sauce && `spoon ${the([sauce])} over the top`,
+            herbs.length > 0 && `finish with ${the(herbs)}`,
           ),
         ],
       };
@@ -842,11 +844,10 @@ export const ARCHETYPES: readonly Archetype[] = [
               : `Cut ${the([crunch])} into small cubes, toast them in a dry skillet over medium heat for 5 minutes until crisp, and let them cool.`),
           `Toss ${the(p.of('base', 'veg'))} in a large bowl.`,
           toppings.length > 0 && `Add ${the(toppings)} on top, cold from the fridge.`,
-          sentence(
+          clauses(
             sauce ? `Dress it with ${the([sauce])}` : 'Dress it with a drizzle of oil and a pinch of salt',
-            crunch && `, scatter ${the([crunch])} over the top`,
-            herbs.length > 0 && `, and finish with ${the(herbs)}`,
-            '.',
+            crunch && `scatter ${the([crunch])} over the top`,
+            herbs.length > 0 && `finish with ${the(herbs)}`,
           ),
         ],
       };
@@ -907,7 +908,7 @@ export const ARCHETYPES: readonly Archetype[] = [
         basics: ['flour', 'oil', 'salt'],
         steps: [
           `Smash ${the([p.need('base')])} in a bowl.`,
-          chopped.length > 0 && `Chop ${the(chopped)} small and stir it in.`,
+          chopped.length > 0 && `Chop ${the(chopped)} small and add to the bowl.`,
           sentence('Add ', egg && `${the([egg])} and `, '3 tablespoons of flour and a pinch of salt, and mix until it holds together.'),
           'Shape into 6 flat rounds about 1/2 inch thick.',
           'Heat 2 tablespoons of oil in a skillet over medium heat and fry them for 4 minutes a side, until golden and hot all the way through.',
@@ -942,12 +943,12 @@ export const ARCHETYPES: readonly Archetype[] = [
         basics: ['oil', 'salt'],
         steps: [
           `Heat the oven to ${temp(425)}.`,
-          `Spread ${the([p.need('base')])} in a lightly oiled baking dish, breaking up any big pieces.`,
+          `Lightly oil a baking dish, spread ${the([p.need('base')])} in it, breaking up any big pieces, and season with salt.`,
           toppings.length > 0
             ? sentence(`Top with ${the(toppings)}`, cheese.length > 0 && `, then ${the(cheese)}`, '.')
             : `Top with ${the(cheese)}.`,
           'Bake for 15 to 20 minutes, until bubbling and hot all the way through.',
-          cold.length > 0 ? `Finish with ${the(cold)}.` : 'Season with salt and serve.',
+          cold.length > 0 ? `Finish with ${the(cold)}.` : 'Serve hot.',
         ],
       };
     },
@@ -977,7 +978,7 @@ export const ARCHETYPES: readonly Archetype[] = [
           `Heat the oven to ${temp(400)}.`,
           `Mix ${the(p.of('protein', 'veg', 'greens'))} with ${sauce ? the([sauce]) : '1/2 cup of broth or water'} in a baking dish and season with salt and pepper.`,
           sentence(
-            `Mix ${the([p.need('top')])} with 1 tablespoon of butter, breaking up any big pieces, then spread it over the filling`,
+            `Mix ${the([p.need('top')])} with 1 tablespoon of butter, breaking up any big pieces, then spread the mixture over the filling`,
             cheese.length > 0 && ` and scatter ${the(cheese)} on top`,
             '.',
           ),
@@ -1009,7 +1010,7 @@ export const ARCHETYPES: readonly Archetype[] = [
         name: named('Fritters', p.of('veg', 'protein', 'cheese')),
         basics: ['flour', 'oil', 'salt'],
         steps: [
-          `Chop ${the(p.of('veg', 'protein'))} finely and put it in a bowl.`,
+          `Chop ${the(p.of('veg', 'protein'))} finely and put everything in a bowl.`,
           sentence(
             'Stir in ',
             egg && `${the([egg])}, `,
@@ -1019,7 +1020,7 @@ export const ARCHETYPES: readonly Archetype[] = [
             ', until everything is coated in a thick batter.',
           ),
           'Heat 1/4 inch of oil in a skillet over medium heat. Drop in heaping spoonfuls, flatten them a little, and fry for 3 minutes a side, until golden and hot all the way through.',
-          sentence('Drain on paper towels and sprinkle with salt', side.length > 0 && `, then serve with ${the(side)}`, '.'),
+          clauses('Drain on paper towels', 'sprinkle with salt', side.length > 0 && `serve with ${the(side)}`),
         ],
       };
     },
@@ -1164,7 +1165,7 @@ export const ARCHETYPES: readonly Archetype[] = [
         basics: [],
         steps: [
           `Break ${the([base])} into bite-size pieces.`,
-          `Layer it in glasses or a bowl with ${the(p.of('fruit', 'dairy', 'sauce', 'extra'))}, repeating until everything is used.`,
+          `Layer the pieces in glasses or a bowl with ${the(p.of('fruit', 'dairy', 'sauce', 'extra'))}, repeating until everything is used.`,
           'Chill for 15 minutes if you can wait, then serve cold.',
         ],
       };
@@ -1237,7 +1238,7 @@ export const ARCHETYPES: readonly Archetype[] = [
         basics: [],
         steps: [
           `Spoon ${the(p.of('dip'))} into small bowls.`,
-          bread && `Warm ${the([bread])} in a dry skillet for 1 minute a side and cut it into strips.`,
+          bread && `Warm ${the([bread])} in a dry skillet for 1 minute a side and cut into strips.`,
           sentence('Arrange ', arranged.length > 0 && `${the(arranged)} and `, 'everything else around the bowls and serve.'),
         ],
       };

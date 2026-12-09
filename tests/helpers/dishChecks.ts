@@ -8,6 +8,11 @@ export const HEAT_WORDS =
 /** British kitchen words the copy must not use. Typed labels are removed before this is checked. */
 const BRITISH = /\b(courgettes?|aubergines?|coriander|spring onions?|kitchen paper|hob|frying pan|grill|tins?|mince|chilli|yoghurt|crisps|cling film|tray|colour|flavour|centre|litres?|grams?)\b/i;
 
+/** A step that heats oil or butter... */
+const FAT_HEATED = /\b(heat|melt)\s+[\d/]+\s+(tablespoons?|inch)\s+of\s+(oil|butter)\b/i;
+/** ...must put something into it in the same step. */
+const PUTS_IN = /\b(add|fry|cook|drop|pour|stir|toss)\b/i;
+
 const CELSIUS_FOR: Record<string, number> = { '350': 180, '375': 190, '400': 200, '425': 220, '450': 230 };
 
 /** Buckets a sweet dish must never take. */
@@ -103,6 +108,15 @@ export function dishProblems(dish: Dish, labels: readonly string[]): string[] {
   // reheated food ends up hot all the way through
   if (archetype.served === 'hot' && !dish.steps.some((step) => step.includes('hot all the way through'))) {
     say('hot dish never says "hot all the way through"');
+  }
+
+  // no empty steps: fat that is heated gets something put in it, and every basic is used
+  for (const step of dish.steps) {
+    const heats = FAT_HEATED.exec(step);
+    if (heats && !PUTS_IN.test(step.slice(heats.index + heats[0].length))) say(`heats fat with nothing in it: "${step}"`);
+  }
+  for (const basic of dish.basics) {
+    if (!dish.steps.some((step) => hasPhrase(step, basic))) say(`lists "${basic}" but no step uses it`);
   }
 
   // copy

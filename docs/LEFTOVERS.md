@@ -107,6 +107,7 @@ A form is what an item is to a cook. A bucket is its family, which decides the s
 - **Sweet stays sweet.** Sweet items go only into sweet dishes. Sweet dishes take no protein, vegetable, herb, stock or savory sauce.
 - **Raw stays raw.** Salad leaves, cucumber, avocado and coleslaw (form `raw`) go only into slots that are served cold, and the steps that name them have no heat in them.
 - **Honest claims.** Every leftover a step names is in the dish's `uses`, or it is a pantry basic listed in `basics`. Every leftover in `uses` is named in a step.
+- **No empty steps.** A step that heats oil or butter puts something in it in the same step, and every basic a dish lists is used by a step. Oil is listed only when something is cooked in it.
 - **At least two leftovers.** A dish claims two or more, unless only one usable leftover was typed.
 - **Copy.** American English: skillet, not frying pan; paper towels, not kitchen paper; sheet pan, not tray. Oven temperatures are °F with °C in parentheses: 350°F (180°C), 375°F (190°C), 400°F (200°C), 425°F (220°C). No em dashes.
 
