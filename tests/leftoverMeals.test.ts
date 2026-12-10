@@ -88,6 +88,31 @@ describe('what makes it a meal', () => {
   });
 });
 
+describe('brief C touch-ups', () => {
+  it('keeps two warmed foods covered as "them", one as "it"', () => {
+    const two = build('open-face', ['bread', 'gravy', 'turkey', 'mashed potatoes', 'green beans']);
+    expect(two?.steps.join(' ')).toContain('the mashed potatoes and green beans, covered, until steaming, and keep them covered.');
+    const one = build('open-face', ['bread', 'gravy', 'turkey', 'mashed potatoes']);
+    expect(one?.steps.join(' ')).toContain('keep it covered.');
+  });
+
+  it('warms ground or sauced meat before it goes on a salad, and leaves sliced roast meat cold', () => {
+    const taco = build('salad', ['lettuce', 'taco meat', 'cheddar']);
+    expect(taco?.steps.some((step) => step.startsWith('Warm the taco meat') && step.includes('until steaming'))).toBe(true);
+    expect(taco?.steps.join(' ')).not.toMatch(/taco meat[^.]*cold from the fridge/);
+    const pork = build('salad', ['lettuce', 'pulled pork']);
+    expect(pork?.steps.some((step) => step.startsWith('Warm the pulled pork'))).toBe(true);
+    const roast = build('salad', ['lettuce', 'roast chicken']);
+    expect(roast?.steps.join(' ')).toContain('the roast chicken on top, cold from the fridge');
+    expect(roast?.steps.join(' ')).not.toMatch(/^Warm/m);
+  });
+
+  it('names a raw topping it claims', () => {
+    const salad = build('salad', ['lettuce', 'avocado', 'chicken']);
+    expect(salad?.steps.join(' ')).toContain('avocado');
+  });
+});
+
 describe('plain names', () => {
   it('pours in the beaten eggs and simmers the sliced meat', () => {
     expect(build('scramble', ['eggs', 'ham'])?.steps.join(' ')).toContain('the beaten eggs');
