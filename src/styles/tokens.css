@@ -77,4 +77,24 @@
   --ease-out: cubic-bezier(0.12, 0.9, 0.25, 1);
   --ease-overshoot: cubic-bezier(0.2, 1.1, 0.3, 1);
   --ease-in: ease-in;
+
+  /* Leftover Roulette: the page, the pots and the lid */
+  --page-wide: 900px;          /* the leftovers page runs wider so pots can sit two or three a row */
+  --pot-min: 200px;            /* a pot's height before and after its lid comes off */
+  --pot-min-dense: 132px;      /* a pot in a round of more than six */
+  --lid-lift: 250ms;           /* the lid lifting away; src/leftovers.ts reads it so the reveal waits for it */
+  --lid-stagger: 50ms;         /* the gap between pots in Lift them all. With --lid-lift, five remix pots are open within
+                                  450ms of the tap, inside the 500ms after input that layout shift is not counted */
+  --pot-glow: 1000ms;          /* the gold edge on a pot just lifted */
+  --pot-cover: #241a35;        /* the lid's backdrop, top of its gradient into --elevated */
+  --pot-lid-top: #42355f;
+  --pot-lid-bottom: #251d3a;
+  --pot-lid-edge: #4e3f70;
+  --pot-lid-shine: #9a86c6;    /* the highlight along the top of the lid */
+  --pot-knob-top: #7a68a0;
+  --pot-knob-bottom: #40335f;
+  --pot-body-top: #302648;
+  --pot-body-bottom: #1a1327;
+  --pot-body-edge: #453660;
+  --pot-handle: #4a3b6b;
 }

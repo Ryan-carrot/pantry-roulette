@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Leftover Roulette, a second game at `/leftovers.html`. Type what is left in the fridge and deal it out under pot lids. Serve gives one pot per leftover; Remix turns the leftovers into 3 to 5 new meals, each with a recipe sheet. Lift them all, Deal again, and a sample fridge to try it.
+- A food safety note beside the pots, with a link to the USDA's guidance on leftovers.
+- Four usage counts for Leftover Roulette (deal serve, deal remix, pots done, view dish), by name only, like the others.
+- Links between the two games, under the header.
+
+### Changed
+
+- The footer is the same on every page and links Pantry Roulette, Leftover Roulette and Privacy.
+- The privacy page lists the new counts and says the last list of leftovers you typed stays in your browser.
+
 ## [2.1.1] - 2026-12-06
 
 ### Changed

@@ -33,18 +33,21 @@ describe('site credit', () => {
   });
 });
 
-describe('privacy link', () => {
-  const privacy = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'privacy.html'), 'utf8'), 'text/html');
+describe('footer on every page', () => {
+  const pages = ['index.html', 'privacy.html', 'leftovers.html'].map(
+    (file) => [file, new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), file), 'utf8'), 'text/html')] as const,
+  );
 
-  it.each([
-    ['index.html', doc],
-    ['privacy.html', privacy],
-  ])('%s links the privacy page from its footer', (_file, page) => {
-    const link = page.querySelector<HTMLAnchorElement>('footer.site-footer a[href="/privacy.html"]');
-    expect(link?.textContent).toBe('Privacy');
+  it.each(pages)('%s links both games and the privacy page from its footer', (_file, page) => {
+    const links = [...page.querySelectorAll<HTMLAnchorElement>('footer.site-footer a')].map((a) => [a.getAttribute('href'), a.textContent]);
+    expect(links).toContainEqual(['/', 'Pantry Roulette']);
+    expect(links).toContainEqual(['/leftovers.html', 'Leftover Roulette']);
+    expect(links).toContainEqual(['/privacy.html', 'Privacy']);
   });
 
-  it('gives both pages the same footer', () => {
-    expect(privacy.querySelector('footer.site-footer')?.outerHTML).toBe(doc.querySelector('footer.site-footer')?.outerHTML);
+  it('is the same footer on all three pages', () => {
+    const footers = pages.map(([, page]) => page.querySelector('footer.site-footer')?.outerHTML);
+    expect(footers[0]).toBeDefined();
+    expect(new Set(footers).size).toBe(1);
   });
 });

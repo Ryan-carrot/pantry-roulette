@@ -1,0 +1,6 @@
+/* small parts shared by the Pantry Roulette and Leftover Roulette pages: pills, ghost buttons and status messages */
+.pill { background: var(--raised); border-radius: var(--radius-pill); padding: 6px 12px; font-size: var(--size-14); color: var(--text-2); }
+.pill b { color: var(--text-1); font-weight: 600; }
+.btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3); padding: 12px 14px; border-radius: var(--radius-control); background: var(--raised); color: var(--text-1); font-weight: 500; }
+.message { color: var(--text-2); text-align: center; padding: var(--space-4) 0; }
+.message.notice { color: var(--notice); }

@@ -97,6 +97,8 @@ const finish = (items: readonly Item[]) => items.length > 0 && `Finish with ${th
 const splash = (sauce: Item | undefined) =>
   `Splash in ${sauce ? the([sauce]) : 'a little soy sauce'}, toss until everything is hot all the way through, and taste for salt.`;
 const soyBasics = (sauce: Item | undefined, basics: readonly string[]) => (sauce ? basics : [...basics, 'soy sauce']);
+/** Ground, pulled or sauced meat is warmed before it goes on a salad; sliced roast meat can stay cold. */
+const SAUCED_MEAT = /ground|mince|taco meat|pulled|carnitas|meatball|sloppy|bbq|barbecue|chili|chilli|curry|sauce/;
 const isBread = (item: Item) => (item.actsAs ?? item.form) === 'bread';
 
 export const ARCHETYPES: readonly Archetype[] = [
@@ -659,7 +661,7 @@ export const ARCHETYPES: readonly Archetype[] = [
         basics: [],
         steps: [
           `Toast ${the([p.need('base')])} and divide between plates.`,
-          side.length > 0 && `Microwave ${the(side)}, covered, until steaming, and keep it covered.`,
+          side.length > 0 && `Microwave ${the(side)}, covered, until steaming, and keep ${side.length > 1 ? 'them' : 'it'} covered.`,
           `Warm ${the([sauce])} in a saucepan over medium heat. Add ${the(protein)} and simmer for 5 minutes, until hot all the way through.`,
           clauses(
             'Spoon everything from the saucepan over the top',
@@ -902,7 +904,8 @@ export const ARCHETYPES: readonly Archetype[] = [
     ],
     write(p) {
       const crunch = p.one('crunch');
-      const toppings = p.of('protein', 'egg', 'cheese');
+      const warmed = p.of('protein').filter((item) => SAUCED_MEAT.test(item.display));
+      const cold = [...p.of('top'), ...p.of('protein').filter((item) => !warmed.includes(item)), ...p.of('egg', 'cheese')];
       const sauce = p.one('sauce');
       const herbs = p.of('finish');
       const heroes = p.of('protein', 'egg', 'cheese', 'veg', 'sauce', 'crunch');
@@ -914,8 +917,10 @@ export const ARCHETYPES: readonly Archetype[] = [
             (crunch.form === 'chips'
               ? `Crush ${the([crunch])} lightly and set them aside.`
               : `Cut ${the([crunch])} into small cubes, toast them in a dry skillet over medium heat for 5 minutes until crisp, and let them cool.`),
+          warmed.length > 0 && `Warm ${the(warmed)} in a skillet over medium heat for 4 to 5 minutes, stirring, until steaming.`,
           `Toss ${the(p.of('base', 'veg'))} in a large bowl.`,
-          toppings.length > 0 && `Add ${the(toppings)} on top, cold from the fridge.`,
+          warmed.length > 0 && `Spoon ${the(warmed)} on top.`,
+          cold.length > 0 && `Add ${the(cold)} on top, cold from the fridge.`,
           clauses(
             sauce ? `Dress it with ${the([sauce])}` : 'Dress it with a drizzle of oil and a pinch of salt',
             crunch && `scatter ${the([crunch])} over the top`,

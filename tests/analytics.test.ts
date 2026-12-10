@@ -197,7 +197,7 @@ describe('track', () => {
     expect(() => analytics.track('save')).not.toThrow();
   });
 
-  it('rejects a name outside the six, at compile time and at run time', () => {
+  it('rejects a name outside the ten, at compile time and at run time', () => {
     const { analytics, load } = setup();
     analytics.init();
     const count = load();
@@ -207,7 +207,23 @@ describe('track', () => {
     expect(count).not.toHaveBeenCalled();
   });
 
-  it('allows exactly the six named events', () => {
-    expect([...ANALYTICS_EVENTS]).toEqual(['spin', 'surprise', 'exhausted', 'view-recipe', 'save', 'print']);
+  it('allows exactly the ten named events', () => {
+    expect([...ANALYTICS_EVENTS]).toEqual([
+      'spin', 'surprise', 'exhausted', 'view-recipe', 'save', 'print',
+      'deal-serve', 'deal-remix', 'pots-done', 'view-dish',
+    ]);
+  });
+
+  it('sends a Leftover Roulette event as its name and nothing else', () => {
+    const { analytics, load } = setup();
+    analytics.init();
+    const count = load();
+    for (const name of ['deal-serve', 'deal-remix', 'pots-done', 'view-dish'] as const) analytics.track(name);
+    expect(count.mock.calls).toEqual([
+      [{ path: 'deal-serve', title: 'deal-serve', event: true }],
+      [{ path: 'deal-remix', title: 'deal-remix', event: true }],
+      [{ path: 'pots-done', title: 'pots-done', event: true }],
+      [{ path: 'view-dish', title: 'view-dish', event: true }],
+    ]);
   });
 });

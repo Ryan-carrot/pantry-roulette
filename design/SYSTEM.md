@@ -15,11 +15,13 @@ The marks are Ryan's, in `design/brand/`.
 | Lockup: the detailed wheel, the name and the tagline | `lockup.png` (1171×352) | the reference for the header lockup |
 | README banner: the lockup on the page surface | `readme-banner.png` (1600×440) | the README heading, full width |
 | Detailed wheel: the wheel from the side, gold on transparent | `wheel-detailed.svg` (vector), served from `public/wheel-detailed.svg` | the header lockup |
+| Pot: a lidded pot, gold on transparent | `pot.svg` (vector, 120×104), served from `public/pot.svg` | the Leftover Roulette header lockup |
 | Wheel from above, gold on transparent | `icon.svg` (vector) | source for the favicon set; not shipped on its own |
 | Wheel on a tile: the same wheel on an `--elevated` square | `favicon/` (svg, 96px png, ico, 180px apple touch icon, 192 and 512 app icons), copied to `public/` | the browser tab, bookmarks, the home screen |
 
 - **Gold** is `#f4c54b`, which is `--accent`. **Surfaces** are `#100c18` (`--surface`, the page, `theme_color` and the `theme-color` meta) and `#1a1426` (`--elevated`, the icon tile and the manifest's `background_color`).
 - **The header is the full lockup, built from live parts.** The detailed wheel as an `<img>`, the name as the live `<h1>`, the tagline "Spin the Wheel. Feed Yourself." as a `<p>` in gold, centered as one group. The image files are for places that cannot set type.
+- **Leftover Roulette uses the same lockup with the pot as its mark**: `pot.svg` at `--lockup-wheel` tall (65×56), the name "Leftover Roulette" as its `<h1>`, and the tagline "Lift the Lid. Call Dibs." The pot is the brand's; the CSS pot under each lid is a separate drawing in the room's colours.
 - **The gold tagline is the one exception to "gold means pressable".** Everywhere else `--accent` marks something lit or pressable. In the header it is the brand's own colour, kept because the lockup is drawn that way, and nothing else on the page borrows it.
 - **Minimum size.** The detailed wheel is drawn at `--lockup-wheel` (56px tall) and not smaller; its fine lines run together below that. Anything small, such as the 16px tab icon, uses the favicon files, which put the top-down wheel on a solid tile. The banner and lockup images are never shown narrower than 480px; below that the tagline becomes unreadable.
 - **The social preview is a product image, not a mark.** `og-image.jpg` (1200×630 JPEG, about 136 kB) shows the app on a phone beside the name and tagline. It lives in `design/brand/` and ships from `public/og-image.jpg`.
@@ -47,6 +49,8 @@ Four hues with assigned roles. Gold is rationed to the things that are "lit"; th
 | `--notice` | `#ff6e6e` | coral: connection and partial-failure notices | 7.1 on surface, 6.6 on elevated |
 | `--estimate` | `#e0b35a` | amber: the cook-time estimate marker | 9.6 on surface, 8.9 on elevated |
 | `--glow` | `rgba(95,220,155,.35)` | the halo behind a lit Save button; decorative, no contrast requirement | |
+
+The pots on Leftover Roulette are drawn in CSS from their own tokens, `--pot-cover`, `--pot-lid-*`, `--pot-knob-*`, `--pot-body-*` and `--pot-handle`: purples between `--raised` and `--line`, so a covered pot reads as part of the room. None of them carries meaning or text.
 
 Rule of thumb: if something is gold, it is a thing you set or press to make the machine go. If it is green, it is on. If it is coral, something went wrong. Everything else is a shade of the room.
 
@@ -90,6 +94,9 @@ Every duration is a token so feel can be tuned in one place; `--reel-spin` is th
 | Overlay | `--overlay-fade` 300ms | ease | appears |
 | Save lamp | `--save-glow` 220ms on colour, border and box-shadow | ease | instant |
 | Hover and toggle feedback | `--quick` 150ms | ease | instant |
+| Lid lift (Leftover Roulette) | `--lid-lift` 250ms: lid and knob rise and fade, then the card replaces them with `rise` | `--ease-out` | lid opens at once |
+| Lift them all | `--lid-stagger` 50ms between pots. With `--lid-lift`, five remix pots are open within 450ms of the tap, so their taller cards land inside the 500ms after input that layout shift does not count | | all open at once |
+| Fresh pot edge | `--pot-glow` 1000ms of gold edge on a pot just lifted | | |
 
 ## Components
 
@@ -140,5 +147,14 @@ A horizontal strip of 100px buttons: thumbnail with a 2px transparent border tha
 ### Clear seen history (`ui/clearHistory.ts`, `shell.css`)
 A text button (text-2, icon, 15/500) with a hint beneath; the text span swaps to "History cleared" for two seconds and the icon stays.
 
+### Games nav (`shell.css`)
+`nav.page-switch` with `aria-label="Games"`, directly after `header.top`, on Pantry Roulette and Leftover Roulette: one centered text-2 link at 14, underlined. Tricky bit: it stays outside `<header>`, because the privacy page's header must match the index page's exactly (a test checks), and the privacy page has no Games nav.
+
+### Leftover Roulette page (`leftovers.css`)
+The page runs wider (`--page-wide`, 900px) so pots sit two a row from 720px, three a row in a dense round; the setup above keeps the `--column` measure. Mode and pot count are radio rails (`.choice`) in the vibe dial's style, gold when set. The food safety note is an elevated box with a line border, always on the page.
+
+### Pot (`ui/pots.ts`, `leftovers.css`)
+`li.pot` on elevated with a line border, `--pot-min` tall (`--pot-min-dense` above six pots, two columns at 390px). The lid is a `button.pot-cover` filling the pot, labelled "Lift pot N", with the CSS pot (`.pot-knob`, `.pot-dome`, `.pot-body`, `.pot-handle`), "Pot N" and "Lift the lid". Lifting adds `.lifting` (knob and dome rise and fade), then removes the lid and builds the card: a serve card is the leftover's name, centered; a remix card has the dish name, blurb, pills for "N of M leftovers" and minutes, the leftovers it uses, the basics, and a gold "How to cook it" row that opens the sheet. A pot just lifted keeps a gold edge for `--pot-glow`. Tricky bits: nothing a pot holds exists in the DOM until its lid lifts, so the card is built on lift, never hidden; and `.verdict` keeps its line while hidden, so it appearing after the last lid moves nothing below it.
+
 ### Footer (`footer.css`)
-Text-3 at 14 above a line border; links in text-2 with an underline.
+The same on all three pages: a line of links to Pantry Roulette, Leftover Roulette and Privacy, then the credit line. Text-3 at 14 above a line border; links in text-2 with an underline.

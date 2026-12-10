@@ -30,10 +30,10 @@ describe('privacy page', () => {
     expect(privacy.querySelector('#optout-signal')).not.toBeNull();
   });
 
-  it('lists page visits and the six events, one line each', () => {
+  it('lists page visits and the ten events, one line each', () => {
     const items = [...privacy.querySelectorAll('#counted li')].map((li) => li.textContent ?? '');
-    expect(items).toHaveLength(7);
-    for (const name of ['Visits', 'Spin', 'Surprise', 'Exhausted', 'View recipe', 'Save', 'Print']) {
+    expect(items).toHaveLength(11);
+    for (const name of ['Visits', 'Spin', 'Surprise', 'Exhausted', 'View recipe', 'Save', 'Print', 'Deal serve', 'Deal remix', 'Pots done', 'View dish']) {
       expect(items.some((text) => text.startsWith(name))).toBe(true);
     }
   });
@@ -42,6 +42,12 @@ describe('privacy page', () => {
     const items = [...privacy.querySelectorAll('li')].map((li) => li.textContent?.trim() ?? '');
     expect(items.length).toBeGreaterThan(0);
     expect(items.filter((text) => text.endsWith('.'))).toEqual([]);
+  });
+
+  it('says the leftovers typed are never collected and stay in this browser', () => {
+    const text = privacy.body.textContent ?? '';
+    expect(text).toContain('The leftovers you type into Leftover Roulette');
+    expect(text).toContain('the last list of leftovers you typed');
   });
 
   it("links GoatCounter's privacy policy", () => {
