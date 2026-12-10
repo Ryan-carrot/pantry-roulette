@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Type what is left in the fridge and deal it out under pot lids. Everyone lifts one, or remix it all into new meals." />
+    <meta name="author" content="Ryan Christian, Hexry Development" />
+    <meta name="theme-color" content="#100c18" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://pantryroulette.com/leftovers.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://pantryroulette.com/leftovers.html" />
+    <meta property="og:site_name" content="Pantry Roulette" />
+    <meta property="og:title" content="Leftover Roulette" />
+    <meta property="og:description" content="Type what is left in the fridge and deal it out under pot lids. Everyone lifts one, or remix it all into new meals." />
+    <meta property="og:image" content="https://pantryroulette.com/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Pantry Roulette app on a phone, showing the ingredients field, the vibe dial set to Comfort and a gold Spin button, beside the name Pantry Roulette and the tagline Spin the wheel. Feed yourself." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://pantryroulette.com/leftovers.html" />
+    <meta name="twitter:title" content="Leftover Roulette" />
+    <meta name="twitter:description" content="Type what is left in the fridge and deal it out under pot lids. Everyone lifts one, or remix it all into new meals." />
+    <meta name="twitter:image" content="https://pantryroulette.com/og-image.jpg" />
+    <meta name="twitter:image:alt" content="The Pantry Roulette app on a phone, showing the ingredients field, the vibe dial set to Comfort and a gold Spin button, beside the name Pantry Roulette and the tagline Spin the wheel. Feed yourself." />
+    <title>Leftover Roulette | Pantry Roulette</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div class="page page-wide">
+      <header class="top">
+        <div class="lockup">
+          <img class="lockup-wheel" src="/pot.svg" alt="" width="65" height="56" />
+          <div class="lockup-text">
+            <h1 class="wordmark">Leftover Roulette</h1>
+            <p class="tagline">Lift the Lid. Call Dibs.</p>
+          </div>
+        </div>
+      </header>
+      <nav class="page-switch" aria-label="Games"><a href="/">Back to Pantry Roulette</a></nav>
+
+      <main id="main-content" class="stack" tabindex="-1">
+        <noscript><p class="notice">Leftover Roulette needs JavaScript to deal the pots.</p></noscript>
+
+        <div class="setup stack">
+          <label class="field" for="leftovers">
+            <span class="field-label">What's left in the fridge</span>
+            <input type="text" id="leftovers" placeholder="e.g. half a pizza, cold rice, chili" autocomplete="off" aria-describedby="leftovers-hint" />
+            <span id="leftovers-hint" class="field-hint">Separate leftovers with commas. Up to 12.</span>
+          </label>
+
+          <fieldset class="choice" id="mode" aria-describedby="mode-hint">
+            <legend class="choice-legend">How to play</legend>
+            <div class="choice-rail two">
+              <label class="choice-item"><input class="choice-input" type="radio" name="mode" value="serve" checked /><span class="choice-name">Serve them</span></label>
+              <label class="choice-item"><input class="choice-input" type="radio" name="mode" value="remix" /><span class="choice-name">Remix them</span></label>
+            </div>
+            <p id="mode-hint" class="field-hint">One pot per leftover. Everyone lifts a lid and eats what is under it.</p>
+          </fieldset>
+
+          <fieldset class="choice" id="pot-count" hidden>
+            <legend class="choice-legend">Pots on the table</legend>
+            <div class="choice-rail three">
+              <label class="choice-item"><input class="choice-input" type="radio" name="pot-count" value="3" /><span class="choice-name">3</span></label>
+              <label class="choice-item"><input class="choice-input" type="radio" name="pot-count" value="4" checked /><span class="choice-name">4</span></label>
+              <label class="choice-item"><input class="choice-input" type="radio" name="pot-count" value="5" /><span class="choice-name">5</span></label>
+            </div>
+          </fieldset>
+
+          <button id="deal-btn" type="button" class="btn-spin">Deal the pots</button>
+          <p class="surprise"><button id="sample-btn" type="button" class="btn-link">Try a sample fridge</button></p>
+
+          <div class="game-message">
+            <p id="game-message" class="message notice hidden" role="alert"></p>
+            <p class="surprise"><button id="serve-instead-btn" type="button" class="btn-link hidden">Serve them instead</button></p>
+          </div>
+        </div>
+
+        <section id="table" class="table hidden" aria-labelledby="table-title" tabindex="-1">
+          <h2 class="section-title" id="table-title"></h2>
+          <div id="table-notes" class="table-notes"></div>
+          <ul id="pots" class="pots" aria-label="Pots"></ul>
+          <div id="pot-notes" class="pot-notes"></div>
+          <p id="verdict" class="verdict hidden" role="status"></p>
+          <div class="table-actions">
+            <button id="lift-all-btn" type="button" class="btn-ghost">Lift them all</button>
+            <button id="again-btn" type="button" class="btn-ghost">Deal again</button>
+          </div>
+        </section>
+
+        <p id="pot-status" class="visually-hidden" aria-live="polite"></p>
+
+        <p id="food-safety" class="food-safety">Leftovers keep 3 to 4 days in the fridge. Reheat until steaming hot all the way through, 165°F (74°C). When in doubt, throw it out. <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety" target="_blank" rel="noopener">USDA guidance</a></p>
+
+        <p class="privacy-note">What you type stays in this browser. We count that a game was played, never what was in it. <a href="/privacy.html">Privacy</a></p>
+      </main>
+
+      <div class="overlay" id="overlay"></div>
+      <div id="dish-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="dish-title">
+        <div class="sheet-scroll" id="dish-scroll">
+          <div class="sheet-body">
+            <p id="dish-eyebrow" class="eyebrow"></p>
+            <h2 id="dish-title" class="sheet-title"></h2>
+            <div id="dish-meta" class="sheet-meta"></div>
+            <h3 class="sheet-heading">Ingredients <span id="dish-tick-count" class="sheet-count"></span></h3>
+            <ul id="dish-ingredients" class="ingredients"></ul>
+            <h3 class="sheet-heading">Steps</h3>
+            <ol id="dish-steps" class="steps"></ol>
+          </div>
+        </div>
+        <div class="sheet-bar single">
+          <button id="dish-close" type="button" class="bar-btn">
+            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+            <span>Close</span>
+          </button>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <p><a href="/">Pantry Roulette</a> · <a href="/leftovers.html">Leftover Roulette</a> · <a href="/privacy.html">Privacy</a></p>
+        <p>Built by Ryan Christian @ <a href="https://hexry.dev" target="_blank" rel="noopener">Hexry Development</a> · <a href="mailto:support@pantryroulette.com">support@pantryroulette.com</a> · <a href="https://github.com/Ryan-carrot/pantry-roulette" target="_blank" rel="noopener">GitHub</a></p>
+      </footer>
+    </div>
+    <script type="module" src="/src/leftovers.ts"></script>
+  </body>
+</html>

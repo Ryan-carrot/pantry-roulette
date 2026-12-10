@@ -1,0 +1,115 @@
+/* Leftover Roulette: the setup, the table of pots, the lid and what is under it */
+.page.page-wide { max-width: var(--page-wide); }
+/* the setup keeps the narrow measure of the main page; only the table runs wide */
+.setup { max-width: var(--column); margin-inline: auto; }
+
+/* two radio rails: how to play, and how many pots */
+.choice { border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--elevated); padding: var(--space-3) var(--space-4) var(--space-4); min-width: 0; }
+.choice[hidden] { display: none; }
+.choice-legend { float: left; width: 100%; color: var(--text-2); font-size: var(--size-14); padding-bottom: var(--space-3); }
+.choice-rail { clear: both; display: grid; gap: var(--space-2); }
+.choice-rail.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice-rail.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choice-item { position: relative; }
+.choice-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice-name {
+  display: block; text-align: center; padding: var(--space-3) 0; border-radius: var(--radius-row);
+  background: var(--raised); color: var(--text-3); font-family: var(--font-display); font-size: var(--size-18); font-weight: 800;
+  transition: background var(--quick), color var(--quick);
+}
+.choice-input:checked + .choice-name { background: var(--accent); color: var(--on-accent); }
+.choice-input:focus-visible + .choice-name { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.game-message .message { padding-bottom: 0; }
+.game-message .surprise { margin-top: var(--space-2); }
+
+/* the table */
+.table { outline: none; }
+.table.hidden { display: none; }
+.table-notes p, .pot-notes p { color: var(--text-3); font-size: var(--size-14); }
+.table-notes { margin-bottom: var(--space-4); }
+.table-notes:empty, .pot-notes:empty { display: none; }
+.pot-notes { margin-top: var(--space-4); text-align: center; }
+.pot-notes p + p, .table-notes p + p { margin-top: var(--space-1); }
+
+.pots { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.pots.dense { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+@media (min-width: 720px) {
+  .pots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pots.dense { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.pot {
+  position: relative; display: flex; min-height: var(--pot-min); min-width: 0;
+  background: var(--elevated); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden;
+  transition: border-color var(--quick), box-shadow var(--quick);
+}
+.pots.dense .pot { min-height: var(--pot-min-dense); }
+.pot.fresh { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+/* the lid: a button over the whole pot; it lifts away and is removed */
+.pot-cover {
+  position: absolute; inset: 0; z-index: 2; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
+  padding: var(--space-4);
+  background: radial-gradient(140% 100% at 50% 0%, var(--pot-cover) 0%, var(--elevated) 72%);
+  transition: opacity var(--lid-lift) ease, transform var(--lid-lift) var(--ease-out);
+}
+.pot-cover:focus-visible { outline-offset: -4px; }
+.pot-cover.lifting { opacity: 0; transform: translateY(-4px); pointer-events: none; }
+.pot-cover:hover .pot-art { transform: translateY(-3px); }
+.pot-label { color: var(--text-2); font-family: var(--font-display); font-size: var(--size-15); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.pot-tap { color: var(--text-3); font-size: var(--size-13); }
+.pots.dense .pot-tap { display: none; }
+
+/* the pot drawn in CSS: knob, lid, body, handles */
+.pot-art { position: relative; width: 104px; height: 96px; margin-bottom: var(--space-3); transition: transform var(--quick) var(--ease-out); }
+.pots.dense .pot-art { transform: scale(0.62); margin: -18px 0 -14px; }
+.pots.dense .pot-cover:hover .pot-art { transform: scale(0.62) translateY(-3px); }
+.pot-knob { position: absolute; top: 0; left: 50%; width: 18px; height: 12px; margin-left: -9px; border-radius: 7px 7px 4px 4px; background: linear-gradient(180deg, var(--pot-knob-top), var(--pot-knob-bottom)); transition: transform var(--lid-lift) var(--ease-out), opacity var(--lid-lift) ease; }
+.pot-dome {
+  position: absolute; top: 12px; left: 50%; width: 88px; height: 52px; margin-left: -44px; border-radius: 44px 44px 9px 9px;
+  background: linear-gradient(180deg, var(--pot-lid-top) 0%, var(--pot-lid-bottom) 78%); border: 1px solid var(--pot-lid-edge);
+  box-shadow: inset 0 8px 12px -8px var(--pot-lid-shine);
+  transition: transform var(--lid-lift) var(--ease-out), opacity var(--lid-lift) ease;
+}
+.pot-body { position: absolute; bottom: 0; left: 50%; width: 78px; height: 38px; margin-left: -39px; border-radius: 4px 4px 12px 12px; background: linear-gradient(180deg, var(--pot-body-top) 0%, var(--pot-body-bottom) 100%); border: 1px solid var(--pot-body-edge); }
+.pot-handle { position: absolute; bottom: 18px; width: 14px; height: 7px; border-radius: 4px; background: var(--pot-handle); }
+.pot-handle.left { left: 2px; }
+.pot-handle.right { right: 2px; }
+.pot-cover.lifting .pot-dome { transform: translate(-8px, -30px) rotate(-10deg); opacity: 0; }
+.pot-cover.lifting .pot-knob { transform: translate(-6px, -34px) rotate(-8deg); opacity: 0; }
+
+/* what is under the lid */
+.pot-card { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; padding: var(--space-5); outline: none; animation: rise var(--lid-lift) var(--ease-out) both; }
+.pot-card.serve { align-items: center; justify-content: center; text-align: center; }
+.pots.dense .pot-card { padding: var(--space-3); }
+.pot-name { font-size: var(--size-20); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.pot-blurb { color: var(--text-2); font-size: var(--size-14); }
+.pot-meta, .pot-uses { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; }
+.pot-meta .pill, .pot-uses .pill { font-size: var(--size-13); padding: var(--space-1) var(--space-3); overflow-wrap: anywhere; }
+.pot-basics { color: var(--text-3); font-size: var(--size-13); }
+.pot-cook {
+  display: flex; align-items: center; gap: var(--space-2); width: 100%; margin-top: auto; padding-top: var(--space-3);
+  border-top: 1px solid var(--line); color: var(--accent); font-size: var(--size-15); font-weight: 600; text-align: left;
+}
+.pot-cook-mark { margin-left: auto; color: var(--text-3); font-size: var(--size-18); line-height: 1; transition: color var(--quick); }
+.pot-cook:hover .pot-cook-mark { color: var(--accent); }
+
+/* under the pots */
+/* the verdict keeps its line while hidden, so it appearing after the last lid moves nothing below it */
+.verdict { min-height: calc(var(--size-18) * var(--leading-body)); color: var(--text-1); font-family: var(--font-display); font-size: var(--size-18); font-weight: 700; text-align: center; margin-top: var(--space-5); }
+.verdict.hidden { display: block; visibility: hidden; }
+.table-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+.table-actions .btn-ghost { flex: 1 1 140px; border: 1px solid var(--line); background: transparent; color: var(--text-2); }
+.table-actions .btn-ghost:hover { color: var(--text-1); border-color: var(--text-3); }
+.table-actions .btn-ghost:disabled { color: var(--text-3); opacity: 0.5; }
+
+.food-safety { color: var(--text-2); font-size: var(--size-14); padding: var(--space-4) var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--elevated); }
+.food-safety a, .privacy-note a { color: var(--text-1); text-decoration: underline; text-underline-offset: 3px; }
+.privacy-note { color: var(--text-3); font-size: var(--size-14); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pot, .pot-cover, .pot-art, .pot-knob, .pot-dome, .choice-name, .pot-cook-mark { transition: none; }
+  .pot-card { animation: none; }
+}

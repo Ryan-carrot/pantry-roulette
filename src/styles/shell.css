@@ -56,6 +56,11 @@ input[type=text]:focus-visible { outline-offset: 2px; }
 .btn-spin:focus-visible { outline-color: var(--text-1); }
 .btn-spin:disabled { background: var(--raised); color: var(--text-3); }
 
+/* the Games nav under the header: a quiet link to the other game. Outside <header> so every page's header stays the same */
+.page-switch { text-align: center; margin-bottom: var(--space-6); font-size: var(--size-14); }
+.page-switch a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+.page-switch a:hover { color: var(--text-1); }
+
 /* surprise me: a secondary text link under Spin, never a second primary */
 .surprise { text-align: center; margin-top: var(--space-3); }
 .btn-link { color: var(--text-2); font-size: var(--size-15); text-decoration: underline; text-underline-offset: 3px; padding: var(--space-1) var(--space-2); border-radius: 4px; }
