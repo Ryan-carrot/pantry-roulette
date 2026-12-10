@@ -12,7 +12,7 @@ Type the ingredients you have, separated by commas, set the vibe dial (Lazy, Sim
 
 ## Privacy
 
-Pantry Roulette counts page visits and six events (spin, surprise, exhausted, view recipe, save, print) through [GoatCounter](https://www.goatcounter.com), and only on pantryroulette.com. Each event is a name and nothing more: no ingredients, recipes or anything you type, and no identifier for you or your device. There are no cookies. Your ingredients go to TheMealDB to find recipes and nowhere else, and saved recipes and your history stay in your browser. Browsers that send Global Privacy Control or Do Not Track are never counted and never contact GoatCounter, and you can turn counting off for your device on the [privacy page](https://pantryroulette.com/privacy.html).
+Pantry Roulette counts page visits and ten events (spin, surprise, exhausted, view recipe, save, print, and in Leftover Roulette deal serve, deal remix, pots done and view dish) through [GoatCounter](https://www.goatcounter.com), and only on pantryroulette.com. Each event is a name and nothing more: no ingredients, recipes, leftovers or anything you type, and no identifier for you or your device. There are no cookies. Your ingredients go to TheMealDB to find recipes and nowhere else, and saved recipes, your history and your last list of leftovers stay in your browser. Browsers that send Global Privacy Control or Do Not Track are never counted and never contact GoatCounter, and you can turn counting off for your device on the [privacy page](https://pantryroulette.com/privacy.html).
 
 ## How this was built
 
@@ -35,7 +35,7 @@ src/
   main.ts                 wires storage, API, analytics and UI together; the spin and surprise flows
   privacy.ts              the privacy page: the opt-out box and analytics
   spinFlow.ts             one spin's decisions (search, load, pick) and the count for its outcome
-  analytics.ts            GoatCounter loader: refuses on other hosts, GPC, DNT or opt-out; six named events
+  analytics.ts            GoatCounter loader: refuses on other hosts, GPC, DNT or opt-out; ten named events
   browserStorage.ts       localStorage or sessionStorage, with an in-memory fallback when blocked
   types.ts                Recipe, ScoredRecipe, VibeKey, VibeProfile, MealDB shapes
   api/mealdb.ts           fetch client (15s timeout), interleave, dedup, cap

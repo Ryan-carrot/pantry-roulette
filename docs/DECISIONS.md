@@ -248,3 +248,7 @@ The pure core for the second page, in `src/core/leftovers/`. How it works and ho
 - **A pot never simmers plain liquid.** Soup brings its liquid to a boil with the leftovers in it, or after vegetables have softened in the pot.
 - **Fritters always bind with egg.** The flour-and-water batter was not a fritter. "1 egg" is a basic when none was typed.
 - **Two fridges deal 3 pots because of families.** Since the minimums, "ham, stuffing, cranberry sauce, rolls, sweet potatoes" makes 4 dishes of which hash and potato cakes are twins, and "chicken stock, carrots, celery, noodles" makes 4 of which stir-fry and noodles are twins. I kept the families: dealing twins to reach 4 is the thing brief A2 removed. A test names both fridges, so a third one fails it.
+
+## Leftover Roulette page (brief C, 2.2.0)
+
+- **Four more event names, still names only: `deal-serve`, `deal-remix`, `pots-done`, `view-dish`.** They say that a game was played, in which mode, whether it was finished, and whether anyone opened a recipe. Typed leftovers, dish names, ids and pot counts would say what is in someone's fridge, so none of them is sent. The privacy page lists all four, and says the leftover list stays in the browser.

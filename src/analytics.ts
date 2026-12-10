@@ -14,8 +14,14 @@ declare global {
   }
 }
 
-/** Every event the app may count. Names only: no ingredients, recipes, ids, vibes or typed text. */
-export const ANALYTICS_EVENTS = ['spin', 'surprise', 'exhausted', 'view-recipe', 'save', 'print'] as const;
+/**
+ * Every event the site may count. Names only: no ingredients, recipes, ids, vibes, labels,
+ * dish names, counts or typed text. The last four are Leftover Roulette's.
+ */
+export const ANALYTICS_EVENTS = [
+  'spin', 'surprise', 'exhausted', 'view-recipe', 'save', 'print',
+  'deal-serve', 'deal-remix', 'pots-done', 'view-dish',
+] as const;
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 
 /** localStorage key for the privacy page's "Don't count my visits on this device" box. */
