@@ -8,7 +8,7 @@ Every design decision behind 2.0, one per line, with the reasoning, grouped by m
 - **Vite vanilla-ts, strict TypeScript, Vitest.** Fixed by the brief. `exactOptionalPropertyTypes` added on top because it caught a real mistake in a test on day one; kept after review.
 - **happy-dom as a dev dependency.** The brief listed only pure-module tests; the modal focus logic and the `el()` helper are where the v1 bugs lived, so DOM tests were worth one more dev dependency. `css: true` in the Vitest config is needed only so the `print.css?raw` import resolves in tests.
 - **Old v1 sources left in place, then removed by Ryan** (`1a1f2f8`). The session's permission rules blocked deletion; flagging beat working around it.
-- **Deploy workflow added (`51503cb`) then removed (`64b9a10`).** Added when the rebuild was framed as a production candidate; removed when `~/projects/CLAUDE.md` reframed every project as local-only. `CNAME`, sitemap, OG image and social meta removed for the same reason (`0d00276`). Favicons stay because the sandbox still opens in a tab.
+- **Deploy workflow added (`51503cb`) then removed (`64b9a10`).** Added when the rebuild was framed as a production candidate; removed when the rebuild was reframed as a local experiment that would never deploy. `CNAME`, sitemap, OG image and social meta removed for the same reason (`0d00276`). Favicons stay because the local build still opens in a browser tab.
 - **Remote removed by Ryan** before the reframe pass. The sandbox never pushes.
 
 ## Data model (`src/types.ts`, `src/core/normalize.ts`)
@@ -143,12 +143,12 @@ Every design decision behind 2.0, one per line, with the reasoning, grouped by m
 
 - **The rebuild ships as 2.0.0, with its commit history.** It replaces the v1 app at pantryroulette.com. The history shows how it was built, which is part of the point of publishing it. Ryan's decision.
 - **Proprietary, not MIT.** The source is public for reference and portfolio purposes; `LICENSE` reserves all rights. v1's `package.json` said MIT; that field is removed rather than changed to a licence identifier, since npm publishing is not a use.
-- **Private planning moved out of the repo, history not rewritten.** The hand-code spec, its issue drafts, the reference map, the rebuild report and the internal roadmap now live outside the repo. Their old versions remain in past commits; rewriting history to remove them would break every hash quoted in `BUGS_RESOLVED.md` and in this file.
+- **Private planning lives outside the repo.** The hand-code spec, its issue drafts, the reference map, the rebuild report and the internal roadmap are kept outside this repo.
 - **The hand-code plan is retired.** `core/` and `api/` will be rewritten by hand after launch, as ownership work, with the existing tests as the contract.
 - **A public `ROADMAP.md`** in plain language for people who use the app, not the internal experiment list.
 - **The design brief stays public** as `design/brief/DESIGN_BRIEF.md`; it is the first artifact of the process the README describes.
 - **Social and search tags restored** (`og:*`, `twitter:*`, canonical, sitemap, `CNAME`) now that this is the public site. The `og:image` URL points at a PNG Ryan adds himself.
-- **Agents work on feature branches and never push** (`CLAUDE.md`). Ryan reviews and pushes.
+- **Agents commit on branches; Ryan pushes.** The AI agents that write the code commit their work on feature branches. They never push, release or deploy. Ryan reviews every branch and pushes it himself.
 
 ## Hermetic tests
 
@@ -173,7 +173,7 @@ Every design decision behind 2.0, one per line, with the reasoning, grouped by m
 
 - **GoatCounter, hosted** (Ryan's decision). Its privacy policy says it keeps only daily and hourly totals, never stores IP addresses or the full User-Agent, and stores nothing in the browser: no cookies, localStorage or cache. That matches the app's promise that your data stays on your device. It counts named events as well as visits, and publishes a pinned script with an SRI hash.
 - **The opt-out lives in our loader, not in GoatCounter.** count.js ignores Do Not Track (its FAQ says so) and its docs do not mention Global Privacy Control. `shouldTrack()` runs before the script is added, so a browser that opts out never contacts GoatCounter at all, rather than contacting it and being ignored.
-- **Events carry a name and nothing else.** The six names are a const union, so anything else fails to compile, and `track()` drops unknown names at run time too. Ingredient text, recipe names, ids and vibes would say what someone cooks; the monetization gate (#49) needs how often, not what.
+- **Events carry a name and nothing else.** The six names are a const union, so anything else fails to compile, and `track()` drops unknown names at run time too. Ingredient text, recipe names, ids and vibes would say what someone cooks; the counts are there to learn whether the app is used before investing more in it, and that needs how often, not what.
 - **Counting only on pantryroulette.com and www.** Anything else (localhost, a LAN or Tailscale address, a github.io preview) is development or a copy, and would pollute the numbers. count.js skips localhost on its own, but not other hosts.
 - **Pinned `count.v5.js` with its SRI hash, not `count.js`.** The brief said to use one if offered. The hash in `src/analytics.ts` matches both the docs and the SHA-384 of the file served on 2026-12-04. The trade-off: no automatic updates. Moving to a new version means changing the URL and the hash together.
 - **The automatic visit count stays on.** Visits are one of the things to count, and the script only loads when counting is allowed, so `no_onload` would add a manual call for nothing.
